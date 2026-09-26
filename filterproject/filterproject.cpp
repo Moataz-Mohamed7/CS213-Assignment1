@@ -51,7 +51,7 @@ void BlackAndWhite(Image& img, Image& filtered)
 
 
 
-
+/*
 Image Rotate_90(Image& img) {
 	Image filtered(img.height, img.width);
 	for (int i = 0; i < img.height; ++i) {
@@ -229,6 +229,7 @@ void old_Tv(Image& img, Image& filtered) {
 	filtered.saveImage(filename);
 }
 
+*/
 
 	int main() {
 		Image img, filtered;
@@ -249,6 +250,7 @@ void old_Tv(Image& img, Image& filtered) {
 					cout << "Applying Black and White Filter...\n";
 					BlackAndWhite(img, filtered);
 				}
+				/*
 				else if (choice == 4) {
 					cout << "Applying  Rotate Filter...\n";
 					cout << "Select Filter:\n";
@@ -271,7 +273,7 @@ void old_Tv(Image& img, Image& filtered) {
 				   cout << "Applying Old TV Filter...\n";
 				   old_Tv(img, filtered);
 			   }
-			   
+			   */
 
 				cout << "Do you want to apply another filter? (y/n): ";
 				cin >> again;
