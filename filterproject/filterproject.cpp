@@ -48,7 +48,7 @@ void BlackAndWhite(Image& img, Image& filtered)
 
 
 }
-
+//
 	int main() {
 		Image img, filtered;
 		int choice ,choice2;
