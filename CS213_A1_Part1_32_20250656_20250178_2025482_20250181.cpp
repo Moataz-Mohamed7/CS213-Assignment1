@@ -101,7 +101,7 @@ void Blur(Image& img){
 }
 
 void Infrared(Image& img){
-
+ 
 }
 
 
