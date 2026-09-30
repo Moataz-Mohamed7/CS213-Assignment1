@@ -28,7 +28,7 @@ void loadImage(Image& img){
     string Path;
     cout << "Enter image name (with extension): ";
     cin >> Path;
-    img.loadImage(Path);
+    img.loadNewImage(Path);
 }
 
 void saveImage(Image& img){
@@ -57,10 +57,104 @@ void WanoLight(Image& img){
 }
 
 void BlackandWhite(Image& img){
+    
+	for (int i = 0; i < img.width; ++i) {
+		for (int j = 0; j < img.height; ++j) {
+			unsigned avg = 0;
+
+			for (int k = 0; k < 3; ++k) {
+				avg += img(i, j, k);
+			}
+			avg /= 3;
+			img(i, j, 0) = avg;
+			img(i, j, 1) = avg;
+			img(i, j, 2) = avg;
+
+
+			int threshold = 122;
+			if (avg >= threshold) {
+				img.setPixel(i, j, 0, 255);
+				img.setPixel(i, j, 1, 255);
+				img.setPixel(i, j, 2, 255);
+			}
+			else {
+				img.setPixel(i, j, 0, 0);
+				img.setPixel(i, j, 1, 0);
+				img.setPixel(i, j, 2, 0);
+
+			}
+		}
+	}
+	
+}
+
+Image Rotate_90(Image& img) {
+	Image filtered(img.height, img.width);
+	for (int i = 0; i < img.height; ++i) {
+		for (int j = 0; j < img.width; ++j) {
+			for (int k = 0; k < 3; ++k) {
+				filtered.setPixel(img.height - 1 - i, j, k, (img.getPixel(j, i, k)));
+
+
+			}
+
+		}
+	}
+	return filtered;
+}
+Image Rotate_180(Image& img) {
+	Image filtered(img.width, img.height);
+	for (int i = 0; i < img.height; ++i) {
+		for (int j = 0; j < img.width; ++j) {
+			for (int k = 0; k < 3; ++k) {
+				filtered.setPixel(img.width - 1 - j, img.height - 1 - i, k, (img.getPixel(j, i, k)));
+
+
+			}
+
+		}
+	}
+
+	return filtered;
+}
+Image Rotate_270(Image& img) {
+	Image filtered(img.height, img.width);
+	for (int i = 0; i < img.height; ++i) {
+		for (int j = 0; j < img.width; ++j) {
+			for (int k = 0; k < 3; ++k) {
+				filtered.setPixel(i, img.width - 1 - j, k, (img.getPixel(j, i, k)));
+
+
+			}
+
+		}
+	}
+	return filtered;
+
 
 }
 
 void Rotate(Image& img){
+int choice2;
+cout << "Select Filter:\n";
+cout << "90  for Rotate_90  Filter\n";
+cout << "180 for Rotate_180  Filter\n";
+cout << "270 for Rotate_270  Filter\n";
+cout << "Enter choice2: ";
+cin >> choice2;
+
+Image filtered;
+
+if (choice2 == 90) {
+	filtered = Rotate_90(img);
+}
+else if (choice2 == 180) {
+	filtered = Rotate_180(img);
+}
+else if (choice2 == 270) {
+	filtered = Rotate_270(img);
+}
+img = filtered;
 
 }
 
@@ -101,7 +195,7 @@ void Blur(Image& img){
 }
 
 void Infrared(Image& img){
- 
+
 }
 
 
