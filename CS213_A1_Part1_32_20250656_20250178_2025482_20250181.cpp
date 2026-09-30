@@ -379,7 +379,7 @@ cout << "Enter choice2: ";
 while (!(cin >> choice2) || (choice2 != 90 && choice2 != 180 && choice2 != 270)) {
         cin.clear();            
         cin.ignore(1000, '\n');  
-        cout << "Invalid choice! Please enter 90 or 180 or 270";
+        cout << "Invalid choice! Please enter 90 or 180 or 270\n ";
     }
 
 Image filtered;
