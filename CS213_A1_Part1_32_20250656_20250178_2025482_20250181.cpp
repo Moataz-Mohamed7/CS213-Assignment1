@@ -149,12 +149,12 @@ void loadImage(Image& img, string& img_name){
 bool loaded = false;
 while (!loaded) {
     try {
-        cout << "Please enter an image to work on. (with extension): ";
-        cin >> img_name;
         img.loadNewImage(img_name);
         loaded = true;
     } catch (const exception& error) {
         cout << "Error: File does not exist or invalid format. Try again!\n";
+        cout << "Please enter an image to work on. (with extension): ";
+        cin >> img_name;
     }
 }
 }
