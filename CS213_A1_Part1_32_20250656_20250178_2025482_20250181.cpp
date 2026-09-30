@@ -378,10 +378,46 @@ void OldTVEffect(Image& img){
 }
 
 void Invert(Image& img){
-
+    for (int x=0; x<img.width; x++){
+        for (int y=0;y<img.height; y++){
+            for (int c =0;c<3;c++){
+            img(x,y,c) = 255- img(x,y,c);
+            }//will take every pixel , then take each channel value, returns 255 - channel value
+        }
+    }
 }
 
 void DarkenandLighten(Image& img){
+    int op;
+    cout<<"1 lighten OR 2 darken ?";
+    cin>>op;
+    if(op==1){
+        for (int x=0; x<img.width; x++){
+            for (int y=0;y<img.height; y++){
+                for (int c =0;c<3;c++){
+                    if((img(x,y,c) + 40)<255){
+                        img(x,y,c) +=40;
+                    }
+                    else{
+                        img(x,y,c) = 255;
+                    }
+                }//will take every pixel , then take each channel value, returns 255 - channel value
+            }
+        }}
+    else if(op==2){
+        for (int x=0; x<img.width; x++){
+            for (int y=0;y<img.height; y++){
+                for (int c =0;c<3;c++){
+                    if((img(x,y,c) -40) >0){
+                        img(x,y,c) -=40;
+                    }
+                    else{
+                        img(x,y,c) = 0;
+                    }
+                }
+            }
+        }
+    }
 
 }
 
