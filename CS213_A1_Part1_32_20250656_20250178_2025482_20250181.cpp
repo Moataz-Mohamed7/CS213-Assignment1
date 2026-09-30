@@ -40,11 +40,11 @@ int main()
     string img_name;
 
     cout << "Welcome to Baby Photoshop!\n";
-    cout << "Please enter an image to work on. (with extension): ";
-    cin >> img_name;
     //i declared here the Current Image variable after i got the img_name to avoid setting the default parameters in the Image class. 
     // anything you can't understand in the code feel free to ask me. make sure u understand every line of code and that you can write it yourself if you had to so you be ready for the presentation
-    Image CurrentImage(img_name);
+    Image CurrentImage;
+
+    loadImage(CurrentImage, img_name);
 
     do {
         choice = displayMenu();
@@ -132,10 +132,9 @@ int main()
                     saveImage(CurrentImage, img_name);
                 }
                 break;
-            default:
-                    choice = 100;
-                    cout << "Invalid choice!\n";
-                    return 101; //this a code for failure in case the user entered a number not in the menu;
+                default:
+                    cout << "Invalid choice! Please try again.\n";
+                    break;
         }
         
     } while (choice != 0);
@@ -145,35 +144,52 @@ int main()
 
 // now this function keeps track of the name of the image that we have now in the image object and if we loaded a new image with a different name it will save it.
 void loadImage(Image& img, string& img_name){
-    string Path;
-    cout << "Enter image name (with extension .bmp/ .jpeg/ .png/ .jpg/): ";
-    cin >> Path;
-    img.loadNewImage(Path);
+bool loaded = false;
+while (!loaded) {
+    try {
+        cout << "Please enter an image to work on. (with extension): ";
+        cin >> img_name;
+        img.loadNewImage(img_name);
+        loaded = true;
+    } catch (const exception& error) {
+        cout << "Error: File does not exist or invalid format. Try again!\n";
+    }
+}
 }
 // why i passed as a const string& img_name to avoid copying the string and allocating more memory every time i call it this takes a bit more time and to ensure that the function does not change the original string /image_name.
 // increases performace
 void saveImage(Image& img, const string &img_name){
+    int choice;
     string Path;
-    cout << "save on the same file or change file name (same / change): ";
-    cin >> Path;
-    if (Path == "same"){
-        Path = img_name;
+
+    cout << "\nHow would you like to save the image?\n";
+    cout << "1. Save on the same file (" << img_name << ")\n";
+    cout << "2. Save with a new name\n";
+    cout << "Enter your choice (1 or 2): ";
+
+    
+    while (!(cin >> choice) || (choice != 1 && choice != 2)) {
+        cin.clear();            
+        cin.ignore(1000, '\n');  
+        cout << "Invalid choice! Please enter 1 to save on same file or 2 to change name: ";
     }
-    else if (Path == "change"){
-        cout << "Enter new image name (with extension .bmp/ .jpeg/ .png/ .jpg/): ";
+
+    if (choice == 1) {
+        Path = img_name;
+    } else {
+        cout << "Enter new image name (with extension .bmp/ .jpeg/ .png/ .jpg): ";
         cin >> Path;
     }
-    else{
-        cout << "Invalid input, saving on the same file\n";
-        Path = img_name;
-    }
+
     img.saveImage(Path);
-    cout << "Image saved to: " << Path << "\n";
+    cout << "Image saved successfully to: " << Path << "\n";
 }
+
 
 int displayMenu() {
     int choice;
-    cout << "\n----Menu----\n";
+    
+    cout << "\n---- Baby Photoshop Menu ----\n";
     cout << "1. Load a new image\n";
     cout << "2. Grayscale\n";
     cout << "3. Black & White\n";
@@ -193,8 +209,15 @@ int displayMenu() {
     cout << "17. Old TV\n";
     cout << "20. Save image\n";
     cout << "0. Exit\n";
-    cout << "Enter your choice (number of the filter from the menu): ";
-    cin >> choice;
+    
+    
+    cout << "Enter your choice (number from menu): ";
+    while (!(cin >> choice)) {
+        cin.clear();           
+        cin.ignore(1000, '\n');   
+        cout << "Invalid input! Please enter a valid number: ";
+    }
+    
     return choice;
 }
 
@@ -441,18 +464,65 @@ void Resizing(Image& img){
 }
 
 void Blur(Image& img){
+    
+    int radius;
+    cout << "Enter blur strength (1-10): ";
+    cin >> radius;
 
+    if (radius < 1){
+        radius = 1;
+    }
+
+
+    if (radius > 10){
+        radius = 10;
+    }
+
+    Image original = img;
+
+    for (int y = 0; y < img.height; y++){
+        for (int x = 0; x < img.width; x++){
+            for (int c = 0; c < 3; c++){
+                
+                int sum = 0;
+                int count = 0;
+
+                for (int dy = -radius; dy <= radius; dy++){
+                    for (int dx = -radius; dx <= radius; dx++){
+                        
+                        int nx = x + dx;
+                        int ny = y + dy;
+
+                        if (nx >= 0 && nx < img.width && ny >= 0 && ny < img.height){
+                            sum += original.getPixel(nx, ny, c);
+                            count++;
+                        }
+                    }
+                }
+
+                img.setPixel(x, y, c, sum / count);
+            }
+        }
+    }
+
+    cout << "Blur applied successfully!\n";
 }
 
 void Infrared(Image& img){
- 
+    for( int i = 0 ; i < img.width ; i++ ){
+        for ( int j = 0 ; j < img.height ; j++ ){
+        
+            unsigned char Green = img.getPixel(i,j,1);
+            unsigned char Blue = img.getPixel(i,j,2);
+            
+            unsigned char newRed = 255;
+            unsigned char newGreen = 255 - Blue;
+            unsigned char newBlue = 255 - Green;
+
+            img.setPixel(i,j,0,newRed);
+            img.setPixel(i,j,1,newGreen);
+            img.setPixel(i,j,2,newBlue);
+            
+        }
+    }
 }
-
-
-
-
-
-
-
-    
-
