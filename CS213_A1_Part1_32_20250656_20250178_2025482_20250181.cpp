@@ -375,7 +375,12 @@ cout << "90  for Rotate_90  Filter\n";
 cout << "180 for Rotate_180  Filter\n";
 cout << "270 for Rotate_270  Filter\n";
 cout << "Enter choice2: ";
-cin >> choice2;
+
+while (!(cin >> choice2) || (choice2 != 90 && choice2 != 180 && choice2 != 270)) {
+        cin.clear();            
+        cin.ignore(1000, '\n');  
+        cout << "Invalid choice! Please enter 90 or 180 or 270";
+    }
 
 Image filtered;
 
