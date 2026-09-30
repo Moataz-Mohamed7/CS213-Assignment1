@@ -1,10 +1,19 @@
+//For your program, you should develop each filter in a separate function. Deliver a system diagram
+// showing the different functions of the system and their relation to each other as shown in the
+// figure below. Put this diagram in a shared doc and put the link in the code.
+
+// the header:  ??
+
+
 #include "Image_Class.h"
 #include <iostream>
+#include <string>
 
 using namespace std;
 
-void loadImage(Image& img);
-void saveImage(Image& img);
+int displayMenu();
+void loadImage(Image& img, string& img_name);
+void saveImage(Image& img, const string& img_name);
 
 void Grayscale(Image& img);
 void Flip(Image& img);
@@ -24,28 +33,230 @@ void Blur(Image& img);
 void Infrared(Image& img);
 
 
-void loadImage(Image& img){
-    string Path;
-    cout << "Enter image name (with extension): ";
-    cin >> Path;
-    img.loadNewImage(Path);
+int main() 
+{
+    int choice;
+    char save;
+    string img_name;
+
+    cout << "Welcome to Baby Photoshop!\n";
+    cout << "Please enter an image to work on. (with extension): ";
+    cin >> img_name;
+    //i declared here the Current Image variable after i got the img_name to avoid setting the default parameters in the Image class. 
+    // anything you can't understand in the code feel free to ask me. make sure u understand every line of code and that you can write it yourself if you had to so you be ready for the presentation
+    Image CurrentImage(img_name);
+
+    do {
+        choice = displayMenu();
+
+        switch (choice) {
+            case 1:
+                cout << "Save current image before loading new image? (y/n): ";
+                cin >> save;
+                if ( save =='y' || save == 'Y' ){
+                    saveImage(CurrentImage, img_name);
+                }
+                loadImage(CurrentImage, img_name);
+                break;
+            case 2:
+                Grayscale(CurrentImage);
+                saveImage(CurrentImage, img_name);
+                break;
+            case 3:
+                BlackandWhite(CurrentImage);
+                saveImage(CurrentImage, img_name);
+                break;
+            case 4:
+                Invert(CurrentImage);
+                saveImage(CurrentImage, img_name);
+                break;
+            case 5:
+                Flip(CurrentImage);
+                saveImage(CurrentImage, img_name);
+                break;
+            case 6:
+                Rotate(CurrentImage);
+                saveImage(CurrentImage, img_name);
+                break;
+            case 7:
+                DarkenandLighten(CurrentImage);
+                saveImage(CurrentImage, img_name);
+                break;
+            case 8:
+                Crop(CurrentImage);
+                saveImage(CurrentImage, img_name);
+                break;
+            case 9:
+                Frame(CurrentImage);
+                saveImage(CurrentImage, img_name);
+                break;
+            case 10:
+                DetectEdges(CurrentImage);
+                saveImage(CurrentImage, img_name);
+                break;
+            case 11:
+                Resizing(CurrentImage);
+                saveImage(CurrentImage, img_name);
+                break;
+            case 12:
+                Blur(CurrentImage);
+                saveImage(CurrentImage, img_name);
+                break;
+            case 13:
+                WanoLight(CurrentImage);
+                saveImage(CurrentImage, img_name);
+                break;
+            case 14:
+                Purple(CurrentImage);
+                saveImage(CurrentImage, img_name);
+                break;
+            case 15:
+                Infrared(CurrentImage);
+                saveImage(CurrentImage, img_name);
+                break;
+            case 16:
+                Merge(CurrentImage);
+                saveImage(CurrentImage, img_name);
+                break;
+            case 17:
+                OldTVEffect(CurrentImage);
+                saveImage(CurrentImage, img_name);
+                break;
+            case 20:
+                saveImage(CurrentImage, img_name);
+                break;
+            case 0:
+                cout << "Save current image before exit? (y/n): ";
+                cin >> save;
+                if( save == 'y' || save == 'Y'){
+                    saveImage(CurrentImage, img_name);
+                }
+                break;
+            default:
+                    choice = 100;
+                    cout << "Invalid choice!\n";
+                    return 101; //this a code for failure in case the user entered a number not in the menu;
+        }
+        
+    } while (choice != 0);
+    
+    return 0;
 }
 
-void saveImage(Image& img){
+// now this function keeps track of the name of the image that we have now in the image object and if we loaded a new image with a different name it will save it.
+void loadImage(Image& img, string& img_name){
     string Path;
-    cout << "Enter new image name (with extension.jpg/ .png/ .bmp/): ";
+    cout << "Enter image name (with extension .bmp/ .jpeg/ .png/ .jpg/): ";
     cin >> Path;
+    img.loadImage(Path);
+}
+// why i passed as a const string& img_name to avoid copying the string and allocating more memory every time i call it this takes a bit more time and to ensure that the function does not change the original string /image_name.
+// increases performace
+void saveImage(Image& img, const string &img_name){
+    string Path;
+    cout << "save on the same file or change file name (same / change): ";
+    cin >> Path;
+    if (Path == "same"){
+        Path = img_name;
+    }
+    else if (Path == "change"){
+        cout << "Enter new image name (with extension .bmp/ .jpeg/ .png/ .jpg/): ";
+        cin >> Path;
+    }
+    else{
+        cout << "Invalid input, saving on the same file\n";
+        Path = img_name;
+    }
     img.saveImage(Path);
-    cout << "Image saved to: " << Path << endl;
+    cout << "Image saved to: " << Path << "\n";
 }
 
+int displayMenu() {
+    int choice;
+    cout << "\n----Menu----\n";
+    cout << "1. Load a new image\n";
+    cout << "2. Grayscale\n";
+    cout << "3. Black & White\n";
+    cout << "4. Invert\n";
+    cout << "5. Flip\n";
+    cout << "6. Rotate\n";
+    cout << "7. Darken and Lighten\n";
+    cout << "8. Crop\n";
+    cout << "9. Frame\n";
+    cout << "10. Edge Detect\n";
+    cout << "11. Resize\n";
+    cout << "12. Blur\n";
+    cout << "13. Wano (Sunlight)\n";
+    cout << "14. Purple\n";
+    cout << "15. Infrared\n";
+    cout << "16. Merge\n";
+    cout << "17. Old TV\n";
+    cout << "20. Save image\n";
+    cout << "0. Exit\n";
+    cout << "Enter your choice (number of the filter from the menu): ";
+    cin >> choice;
+    return choice;
+}
 
 void Grayscale(Image& img){
-
+    for ( int i = 0; i < img.width; ++i)
+    {
+        for (int j = 0; j < img.height; ++j)
+        {
+           float avg = (img(i, j ,0) + img (i , j, 1) + img(i, j, 2)) / 3.0;
+           img.setPixel(i , j , 0, avg); 
+           img.setPixel(i , j , 1, avg); 
+           img.setPixel(i , j , 2, avg); 
+        }
+    }
 }
 
 void Flip(Image& img){
+    char choice;
+    while (true){
+        cout << "Flip it Horizontal or Vertical (h / v): ";
+        cin >> choice;
+        if (choice == 'h' || choice == 'H')
+        {
+            for (int i = 0; i < img.width; ++i)
+            {
+                for (int j = 0; j < img.height; ++j)
+                {
+                    for (int k = 0; k < 3; ++k)
+                    {
+                        unsigned char temp = img(i, j , k);
+                        img.setPixel(i, j, k, img(img.width - 1 - i, j ,k));
+                        img.setPixel(img.width - 1- i, j, k, temp);
+                        
+                    }
 
+                }
+            }
+            return; 
+        }
+        else if (choice == 'v' || choice == 'V')
+        {
+            for (int i = 0; i < img.width; ++i)
+            {
+                for (int j = 0; j < img.height; ++j)
+                {
+                    for (int k = 0; k < 3; ++k)
+                    {
+                        unsigned char temp = img(i, j , k);
+                        img.setPixel(i, j, k , img(i, img.height - 1 - j, k));
+                        img.setPixel(i, img.height - 1 - j, k, temp);
+                    } 
+                }
+            }
+            return; 
+        }
+        else 
+        {
+            cout << "invalid choice." ;
+        }
+
+    }
+    
 }
 
 void Merge(Image& img){
@@ -195,7 +406,7 @@ void Blur(Image& img){
 }
 
 void Infrared(Image& img){
-
+ 
 }
 
 
