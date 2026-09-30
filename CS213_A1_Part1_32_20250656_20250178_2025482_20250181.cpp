@@ -40,8 +40,6 @@ int main()
     string img_name;
 
     cout << "Welcome to Baby Photoshop!\n";
-    cout << "Please enter an image to work on. (with extension): ";
-    cin >> img_name;
     //i declared here the Current Image variable after i got the img_name to avoid setting the default parameters in the Image class. 
     // anything you can't understand in the code feel free to ask me. make sure u understand every line of code and that you can write it yourself if you had to so you be ready for the presentation
     Image CurrentImage;
@@ -150,11 +148,11 @@ bool loaded = false;
 while (!loaded) {
     try {
         cout << "Please enter an image to work on. (with extension): ";
+        cin >> img_name;
+        img.loadNewImage(img_name);
         loaded = true;
     } catch (const exception& error) {
         cout << "Error: File does not exist or invalid format. Try again!\n";
-        cout << "Please enter an image to work on. (with extension): ";
-        cin >> img_name;
     }
 }
 }
@@ -525,12 +523,3 @@ void Infrared(Image& img){
         }
     }
 }
-
-
-
-
-
-
-
-    
-
