@@ -7,7 +7,7 @@
 //               3. Kareem Ashraf Abd-alkaliq. ID: 20250482
 //               worked on: invert and DarkenandLighten Filters.
 // 
-//               4. Habiba . ID: 20250181 
+//               4. Habiba Roshdy Abd-Elader. ID: 20250181 
 //               worked on: Rotate and BlackandWhite Filters.
 // 
 //   Section 31,32 Object Oriented Programming (OOP) 
@@ -385,7 +385,12 @@ cout << "90  for Rotate_90  Filter\n";
 cout << "180 for Rotate_180  Filter\n";
 cout << "270 for Rotate_270  Filter\n";
 cout << "Enter choice2: ";
-cin >> choice2;
+
+while (!(cin >> choice2) || (choice2 != 90 && choice2 != 180 && choice2 != 270)) {
+        cin.clear();            
+        cin.ignore(1000, '\n');  
+        cout << "Invalid choice! Please enter 90 or 180 or 270\n ";
+    }
 
 Image filtered;
 
@@ -523,8 +528,8 @@ void Infrared(Image& img){
             unsigned char Blue = img.getPixel(i,j,2);
             
             unsigned char newRed = 255;
-            unsigned char newGreen = 255 - Blue;
-            unsigned char newBlue = 255 - Green;
+            unsigned char newGreen = 255 - Green;
+            unsigned char newBlue = 255 - Blue;
 
             img.setPixel(i,j,0,newRed);
             img.setPixel(i,j,1,newGreen);
