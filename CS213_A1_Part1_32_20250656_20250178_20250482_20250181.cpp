@@ -1,9 +1,16 @@
-//For your program, you should develop each filter in a separate function. Deliver a system diagram
-// showing the different functions of the system and their relation to each other as shown in the
-// figure below. Put this diagram in a shared doc and put the link in the code.
+// Team Members: 1. Moataz Mohamed Fouad.  ID: 20250656 
+//               worked on: infrared and blur Filters.
 
-// the header:  ??
-
+//               2. Hazem Mohamed Hamed. ID: 20250178
+//               worked on: grayscale and flip Filters.
+// 
+//               3. Kareem Ashraf Abd-alkaliq. ID: 20250482
+//               worked on: invert and DarkenandLighten Filters.
+// 
+//               4. Habiba Roshdy Abd-Elader. ID: 20250181 
+//               worked on: Rotate and BlackandWhite Filters.
+// 
+//   Section 31,32 Object Oriented Programming (OOP) 
 
 #include "Image_Class.h"
 #include <iostream>
@@ -485,9 +492,9 @@ void Blur(Image& img){
 
     Image original = img;
 
-    for (int y = 0; y < img.height; y++){
-        for (int x = 0; x < img.width; x++){
-            for (int c = 0; c < 3; c++){
+    for (int y = 0, h = img.height; y < h; ++y){
+        for (int x = 0, w = img.width; x < w; ++x){
+            for (int c = 0; c < 3; ++c){
                 
                 int sum = 0;
                 int count = 0;
@@ -514,15 +521,15 @@ void Blur(Image& img){
 }
 
 void Infrared(Image& img){
-    for( int i = 0 ; i < img.width ; i++ ){
-        for ( int j = 0 ; j < img.height ; j++ ){
+    for( int i = 0 , w = img.width; i < w; ++i){
+        for ( int j = 0 , h = img.height; j < h; ++j){
         
             unsigned char Green = img.getPixel(i,j,1);
             unsigned char Blue = img.getPixel(i,j,2);
             
             unsigned char newRed = 255;
-            unsigned char newGreen = 255 - Blue;
-            unsigned char newBlue = 255 - Green;
+            unsigned char newGreen = 255 - Green;
+            unsigned char newBlue = 255 - Blue;
 
             img.setPixel(i,j,0,newRed);
             img.setPixel(i,j,1,newGreen);
