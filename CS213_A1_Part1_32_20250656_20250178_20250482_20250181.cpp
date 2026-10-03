@@ -408,10 +408,81 @@ img = filtered;
 }
 
 void DetectEdges(Image& img){
+    Image filtered = img;
+    for (int i = 0; i < img.width; ++i) {
+	for (int j = 0; j < img.height; ++j) {
+		unsigned avg = 0;
+
+		for (int k = 0; k < 3; ++k) {
+			avg += img(i, j, k);
+		}
+		avg /= 3;
+		img(i, j, 0) = avg;
+		img(i, j, 1) = avg;
+		img(i, j, 2) = avg;
+
+	}
+}
+for (int i = 1; i < img.width - 1; ++i) {
+	for (int j = 1; j < img.height - 1; ++j) {
+		int thresholed = 35;
+
+		int center = img(i, j, 0);
+		int left = img(i - 1, j, 0);
+		int right = img(i + 1, j, 0);
+		int top = img(i, j - 1, 0);
+		int bottom = img(i, j + 1, 0);
+		
+        int diffleft = abs(center - left);
+		int diffright = abs(center - right);
+		int difftop = abs(center - top);
+		int diffbottom = abs(center - bottom);
+
+		int maxdiff = max({ diffleft, diffright, difftop, diffbottom });
+
+		if (maxdiff >= thresholed) {
+			filtered.setPixel(i, j, 0, 0);
+			filtered.setPixel(i, j, 1, 0);
+			filtered.setPixel(i, j, 2, 0);
+
+
+		}
+		else {
+			filtered.setPixel(i, j, 0, 255);
+			filtered.setPixel(i, j, 1, 255);
+			filtered.setPixel(i, j, 2, 255);
+
+		}
+	}
+}
+img = filtered;
+
 
 }
 
 void OldTVEffect(Image& img){
+    Image filtered = img;
+for (int i = 0; i < img.width; ++i) {
+	unsigned img_filtered = 0;
+	for (int j = 0; j < img.height; ++j) {
+		int r, g, b;
+		if (j % 2 == 1) {
+			 r = filtered(i, j, 0) *= 0.4;
+			 g = filtered(i, j, 1) *= 0.4;
+			 b = filtered(i, j, 2) *= 0.4;
+
+			 r = max(0, min(r, 255));
+			 g = max(0, min(g, 255)); // to insure r,g,b between 0 and 255
+			 b = max(0, min(b, 255));
+
+			 filtered.setPixel(i, j, 0, r);
+			 filtered.setPixel(i, j, 1, g);
+			 filtered.setPixel(i, j, 2, b);
+
+		}
+	}
+}
+img = filtered;
 
 }
 
