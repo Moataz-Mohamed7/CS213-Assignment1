@@ -453,6 +453,28 @@ img = filtered;
 }
 
 void OldTVEffect(Image& img){
+   Image filtered = img;
+for (int i = 0; i < img.width; ++i) {
+	unsigned img_filtered = 0;
+	for (int j = 0; j < img.height; ++j) {
+		int r, g, b;
+		if (j % 2 == 1) {
+			 r = filtered(i, j, 0) *= 0.4;
+			 g = filtered(i, j, 1) *= 0.4;
+			 b = filtered(i, j, 2) *= 0.4;
+
+			 r = max(0, min(r, 255));
+			 g = max(0, min(g, 255)); // to insure r,g,b between 0 and 255
+			 b = max(0, min(b, 255));
+
+			 filtered.setPixel(i, j, 0, r);
+			 filtered.setPixel(i, j, 1, g);
+			 filtered.setPixel(i, j, 2, b);
+
+		}
+	}
+}
+img = filtered;
 
 }
 
