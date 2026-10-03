@@ -21,7 +21,12 @@ obj/
 *.pdb
 .DS_Store
 Thumbs.db
-*.jpg
-*.jpeg
-*.png
-*.bmp
+/*.jpg
+/*.jpeg
+/*.png
+/*.bmp
+
+!test_images/*.jpg
+!test_images/*.jpeg
+!test_images/*.png
+!test_images/*.bmp
