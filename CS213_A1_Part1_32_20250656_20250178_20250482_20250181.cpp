@@ -1,14 +1,14 @@
 // Team Members: 1. Moataz Mohamed Fouad.  ID: 20250656 
-//               worked on: infrared and blur Filters.
+//               worked on: Infrared, Frame, Resize and Blur Filters.
 
 //               2. Hazem Mohamed Hamed. ID: 20250178
-//               worked on: grayscale and flip Filters.
+//               worked on: Grayscale, Merge, Wanolight and Flip Filters.
 // 
 //               3. Kareem Ashraf Abd-alkaliq. ID: 20250482
-//               worked on: invert and DarkenandLighten Filters.
+//               worked on: Invert, Crop, Purple and DarkenandLighten Filters.
 // 
 //               4. Habiba Roshdy Abd-Elader. ID: 20250181 
-//               worked on: Rotate and BlackandWhite Filters.
+//               worked on: Rotate, DetectEdges, OldTVEffect and BlackandWhite Filters.
 // 
 //   Section 31,32 Object Oriented Programming (OOP) 
 
@@ -155,12 +155,12 @@ void loadImage(Image& img, string& img_name){
 bool loaded = false;
 while (!loaded) {
     try {
+        cout << "Please enter an image to work on. (with extension): ";
+        cin >> img_name;
         img.loadNewImage(img_name);
         loaded = true;
     } catch (const exception& error) {
         cout << "Error: File does not exist or invalid format. Try again!\n";
-        cout << "Please enter an image to work on. (with extension): ";
-        cin >> img_name;
     }
 }
 }
@@ -190,7 +190,7 @@ void saveImage(Image& img, const string &img_name){
     }
 
     img.saveImage(Path);
-    cout << "Image saved successfully to: " << Path << "\n";
+    cout << "\nImage saved successfully to: " << Path << "\n";
 }
 
 
@@ -222,8 +222,8 @@ int displayMenu() {
     cout << "Enter your choice (number from menu): ";
     while (!(cin >> choice)) {
         cin.clear();           
-        cin.ignore(1000, '\n');   
-        cout << "Invalid input! Please enter a valid number: ";
+        cin.ignore(10000, '\n');   
+        cout << "\nInvalid input! Please enter a valid number: ";
     }
     
     return choice;
@@ -243,18 +243,21 @@ void Grayscale(Image& img){
 }
 
 void Flip(Image& img){
-    char choice;
-    cout << "Flip it Horizontal or Vertical (h / v): ";
-   
-    while (!(cin >> choice) || (choice != 'h' && choice != 'H' && choice != 'v' && choice != 'V')) {
+    int choice;   
+    
+    cout << "\nHow to flip your image:\n";
+    cout << "-------------------------\n";
+    cout << "1-Horizontal\n";
+    cout << "2-Vertical\n";
+    cout << "Enter your choice: ";
+        
+    while (!(cin >> choice) || (choice != 1 && choice != 2 )) {
         cin.clear();            
         cin.ignore(1000, '\n');  
-        cout << "Invalid choice! Please enter 'h' for horizontal or 'v' for vertical: ";
+        cout << "Invalid choice! Please enter 1 for horizontal or 2 for vertical: ";
     }
-    // i made variables called w and h to store the width and height of the image to avoid calling the width and height every time in the loop which will take more time and memory allocation.
-    // when do you do this trick when the info you're accessing is const why every iteration ask what is the img.width and img.height? it will be the same every time so why not store it in a variable and use it instead of calling the function every time. this is a performance optimization technique.
-    // i fixed this for all of you you're welcome.
-    if (choice == 'h' || choice == 'H')
+    
+    if (choice == 1)
     {
         for (int i = 0, w = img.width / 2; i < w; ++i)
         {
@@ -272,6 +275,7 @@ void Flip(Image& img){
         }
         return; 
     }
+  
     else 
     {
         for (int i = 0, w = img.width; i < w; ++i)
@@ -289,9 +293,8 @@ void Flip(Image& img){
         return; 
     }
        
-    }
+}
     
-
 
 void Merge(Image& img){
     
@@ -395,33 +398,34 @@ Image Rotate_270(Image& img) {
 }
 
 void Rotate(Image& img){
-int choice2;
-cout << "Select Filter:\n";
-cout << "90  for Rotate_90  Filter\n";
-cout << "180 for Rotate_180  Filter\n";
-cout << "270 for Rotate_270  Filter\n";
-cout << "Enter choice2: ";
-
-while (!(cin >> choice2) || (choice2 != 90 && choice2 != 180 && choice2 != 270)) {
+    
+    int choice2;
+    cout << "\n--Please Select Filter From menu--\n";
+    cout << "1- For Rotate_90   Filter\n";
+    cout << "2- for Rotate_180  Filter\n";
+    cout << "3- for Rotate_270  Filter\n";
+    cout << "Enter your choice: ";
+    
+    while (!(cin >> choice2) || (choice2 != 1 && choice2 != 2 && choice2 != 3)) {
         cin.clear();            
         cin.ignore(1000, '\n');  
-        cout << "Invalid choice! Please enter 90 or 180 or 270\n ";
+        cout << "Invalid choice! Please enter a valid choice: ";
     }
 
-Image filtered;
+    Image filtered;
 
-if (choice2 == 90) {
-	filtered = Rotate_90(img);
-}
-else if (choice2 == 180) {
-	filtered = Rotate_180(img);
-}
-else if (choice2 == 270) {
-	filtered = Rotate_270(img);
-}
-img = filtered;
+    if (choice2 == 1) {
+        filtered = Rotate_90(img);
+    }
+    else if (choice2 == 2) {
+        filtered = Rotate_180(img);
+    }
+    else if (choice2 == 3) {
+        filtered = Rotate_270(img);
+    }
+    img = filtered;
 
-}
+    }
 
 void DetectEdges(Image& img){
     Image filtered = img;
@@ -439,67 +443,66 @@ void DetectEdges(Image& img){
 
 	}
 }
-for (int i = 1; i < img.width - 1; ++i) {
-	for (int j = 1; j < img.height - 1; ++j) {
-		int thresholed = 35;
+    for (int i = 1; i < img.width - 1; ++i) {
+        for (int j = 1; j < img.height - 1; ++j) {
+            int thresholed = 35;
 
-		int center = img(i, j, 0);
-		int left = img(i - 1, j, 0);
-		int right = img(i + 1, j, 0);
-		int top = img(i, j - 1, 0);
-		int bottom = img(i, j + 1, 0);
-		
-        int diffleft = abs(center - left);
-		int diffright = abs(center - right);
-		int difftop = abs(center - top);
-		int diffbottom = abs(center - bottom);
+            int center = img(i, j, 0);
+            int left = img(i - 1, j, 0);
+            int right = img(i + 1, j, 0);
+            int top = img(i, j - 1, 0);
+            int bottom = img(i, j + 1, 0);
+            
+            int diffleft = abs(center - left);
+            int diffright = abs(center - right);
+            int difftop = abs(center - top);
+            int diffbottom = abs(center - bottom);
 
-		int maxdiff = max({ diffleft, diffright, difftop, diffbottom });
+            int maxdiff = max({ diffleft, diffright, difftop, diffbottom });
 
-		if (maxdiff >= thresholed) {
-			filtered.setPixel(i, j, 0, 0);
-			filtered.setPixel(i, j, 1, 0);
-			filtered.setPixel(i, j, 2, 0);
-
-
-		}
-		else {
-			filtered.setPixel(i, j, 0, 255);
-			filtered.setPixel(i, j, 1, 255);
-			filtered.setPixel(i, j, 2, 255);
-
-		}
-	}
-}
-img = filtered;
+            if (maxdiff >= thresholed) {
+                filtered.setPixel(i, j, 0, 0);
+                filtered.setPixel(i, j, 1, 0);
+                filtered.setPixel(i, j, 2, 0);
 
 
+            }
+            else {
+                filtered.setPixel(i, j, 0, 255);
+                filtered.setPixel(i, j, 1, 255);
+                filtered.setPixel(i, j, 2, 255);
+
+            }
+        }
+    }
+
+    img = filtered;
 }
 
 void OldTVEffect(Image& img){
-    Image filtered = img;
-for (int i = 0; i < img.width; ++i) {
-	unsigned img_filtered = 0;
-	for (int j = 0; j < img.height; ++j) {
-		int r, g, b;
-		if (j % 2 == 1) {
-			 r = filtered(i, j, 0) *= 0.4;
-			 g = filtered(i, j, 1) *= 0.4;
-			 b = filtered(i, j, 2) *= 0.4;
+Image filtered = img;
+    for (int i = 0; i < img.width; ++i) {
+        unsigned img_filtered = 0;
+        for (int j = 0; j < img.height; ++j) {
+            int r, g, b;
+            if (j % 2 == 1) {
+                r = filtered(i, j, 0) *= 0.4;
+                g = filtered(i, j, 1) *= 0.4;
+                b = filtered(i, j, 2) *= 0.4;
 
-			 r = max(0, min(r, 255));
-			 g = max(0, min(g, 255)); // to insure r,g,b between 0 and 255
-			 b = max(0, min(b, 255));
+                r = max(0, min(r, 255));
+                g = max(0, min(g, 255)); // to insure r,g,b between 0 and 255
+                b = max(0, min(b, 255));
 
-			 filtered.setPixel(i, j, 0, r);
-			 filtered.setPixel(i, j, 1, g);
-			 filtered.setPixel(i, j, 2, b);
+                filtered.setPixel(i, j, 0, r);
+                filtered.setPixel(i, j, 1, g);
+                filtered.setPixel(i, j, 2, b);
 
-		}
-	}
-}
-img = filtered;
+            }
+        }
+    }
 
+    img = filtered;
 }
 
 void Invert(Image& img){
@@ -514,25 +517,29 @@ void Invert(Image& img){
 
 void DarkenandLighten(Image& img){
     int op;
-    cout<<"1 lighten OR 2 darken ?";
+    cout << "\n--Please Select Filter From menu--\n";
+    cout << "1- Darken\n";
+    cout << "2- Lighten\n";
+    cout << "Enter your choice: ";
     cin>>op;
     if(op==1){
         for (int x=0 , w = img.width; x < w; ++x){
             for (int y=0 , h = img.height; y < h; ++y){
-                for (int c =0;c<3;c++){
+                for (int c =0;c<3;++c){
                     if((img(x,y,c) + 40)<255){
                         img(x,y,c) +=40;
                     }
                     else{
                         img(x,y,c) = 255;
                     }
-                }//will take every pixel , then take each channel value, returns 255 - channel value
+                }
             }
-        }}
+        }
+    }
     else if(op==2){
         for (int x=0 , w = img.width; x < w; ++x){
             for (int y=0 , h = img.height; y < h; ++y){
-                for (int c =0;c<3;c++){
+                for (int c =0;c<3;++c){
                     if((img(x,y,c) -40) >0){
                         img(x,y,c) -=40;
                     }
@@ -566,7 +573,7 @@ void Purple(Image& img){
     }
 }
 
-void frame(Image& img) {
+void Frame(Image& img) {
     int size, choice;
 
     cout << "Enter the size of your frame (1-10): ";
@@ -631,12 +638,15 @@ void Resizing(Image& img){
     int newWidth, newHeight;
 
     cout << "Enter new width: ";
-    cin >> newWidth;
+    while (!(cin >> newWidth) || newWidth <= 0 ) {
+        cout << "Invalid dimension, please enter positive value: ";
+        cin.clear();
+        cin.ignore(10000, '\n');
+    }
+    
     cout << "Enter new height: ";
-    cin >> newHeight;
-
-    while ((!(cin >> newWidth) && !(cin >> newHeight) ) || newWidth <= 0 || newHeight <= 0) {
-        cout << "Invalid dimensions, please enter positive values: ";
+    while (!(cin >> newHeight) || newHeight <= 0) {
+        cout << "Invalid dimension, please enter positive value: ";
         cin.clear();
         cin.ignore(10000, '\n');
     }
