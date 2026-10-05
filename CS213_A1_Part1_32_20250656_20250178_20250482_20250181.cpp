@@ -1,13 +1,21 @@
-//For your program, you should develop each filter in a separate function. Deliver a system diagram
-// showing the different functions of the system and their relation to each other as shown in the
-// figure below. Put this diagram in a shared doc and put the link in the code.
+// Team Members: 1. Moataz Mohamed Fouad.  ID: 20250656 
+//               worked on: infrared and blur Filters.
 
-// the header:  ??
-
+//               2. Hazem Mohamed Hamed. ID: 20250178
+//               worked on: grayscale and flip Filters.
+// 
+//               3. Kareem Ashraf Abd-alkaliq. ID: 20250482
+//               worked on: invert and DarkenandLighten Filters.
+// 
+//               4. Habiba Roshdy Abd-Elader. ID: 20250181 
+//               worked on: Rotate and BlackandWhite Filters.
+// 
+//   Section 31,32 Object Oriented Programming (OOP) 
 
 #include "Image_Class.h"
 #include <iostream>
 #include <string>
+#include <algorithm>
 
 using namespace std;
 
@@ -40,8 +48,6 @@ int main()
     string img_name;
 
     cout << "Welcome to Baby Photoshop!\n";
-    cout << "Please enter an image to work on. (with extension): ";
-    cin >> img_name;
     //i declared here the Current Image variable after i got the img_name to avoid setting the default parameters in the Image class. 
     // anything you can't understand in the code feel free to ask me. make sure u understand every line of code and that you can write it yourself if you had to so you be ready for the presentation
     Image CurrentImage;
@@ -224,11 +230,11 @@ int displayMenu() {
 }
 
 void Grayscale(Image& img){
-    for ( int i = 0; i < img.width; ++i)
+    for ( int i = 0, w = img.width; i < w; ++i)
     {
-        for (int j = 0; j < img.height; ++j)
+        for (int j = 0, h = img.height; j < h; ++j)
         {
-           float avg = (img(i, j ,0) + img (i , j, 1) + img(i, j, 2)) / 3.0;
+           float avg = (img(i, j, 0) + img(i, j, 1) + img(i, j, 2)) / 3.0;
            img.setPixel(i , j , 0, avg); 
            img.setPixel(i , j , 1, avg); 
            img.setPixel(i , j , 2, avg); 
@@ -238,64 +244,82 @@ void Grayscale(Image& img){
 
 void Flip(Image& img){
     char choice;
-    while (true){
-        cout << "Flip it Horizontal or Vertical (h / v): ";
-        cin >> choice;
-        if (choice == 'h' || choice == 'H')
-        {
-            for (int i = 0; i < img.width; ++i)
-            {
-                for (int j = 0; j < img.height; ++j)
-                {
-                    for (int k = 0; k < 3; ++k)
-                    {
-                        unsigned char temp = img(i, j , k);
-                        img.setPixel(i, j, k, img(img.width - 1 - i, j ,k));
-                        img.setPixel(img.width - 1- i, j, k, temp);
-                        
-                    }
-
-                }
-            }
-            return; 
-        }
-        else if (choice == 'v' || choice == 'V')
-        {
-            for (int i = 0; i < img.width; ++i)
-            {
-                for (int j = 0; j < img.height; ++j)
-                {
-                    for (int k = 0; k < 3; ++k)
-                    {
-                        unsigned char temp = img(i, j , k);
-                        img.setPixel(i, j, k , img(i, img.height - 1 - j, k));
-                        img.setPixel(i, img.height - 1 - j, k, temp);
-                    } 
-                }
-            }
-            return; 
-        }
-        else 
-        {
-            cout << "invalid choice." ;
-        }
-
+    cout << "Flip it Horizontal or Vertical (h / v): ";
+   
+    while (!(cin >> choice) || (choice != 'h' && choice != 'H' && choice != 'v' && choice != 'V')) {
+        cin.clear();            
+        cin.ignore(1000, '\n');  
+        cout << "Invalid choice! Please enter 'h' for horizontal or 'v' for vertical: ";
     }
+    // i made variables called w and h to store the width and height of the image to avoid calling the width and height every time in the loop which will take more time and memory allocation.
+    // when do you do this trick when the info you're accessing is const why every iteration ask what is the img.width and img.height? it will be the same every time so why not store it in a variable and use it instead of calling the function every time. this is a performance optimization technique.
+    // i fixed this for all of you you're welcome.
+    if (choice == 'h' || choice == 'H')
+    {
+        for (int i = 0, w = img.width / 2; i < w; ++i)
+        {
+            for (int j = 0, h = img.height; j < h; ++j)
+            {
+                for (int k = 0; k < 3; ++k)
+                {
+                    unsigned char temp = img.getPixel(i, j, k);
+                    img.setPixel(i, j, k, img.getPixel(img.width - 1 - i, j, k));
+                    img.setPixel(img.width - 1 - i, j, k, temp);
+                    
+                }
+
+            }
+        }
+        return; 
+    }
+    else 
+    {
+        for (int i = 0, w = img.width; i < w; ++i)
+        {
+            for (int j = 0, h = img.height / 2; j < h; ++j)
+            {
+                for (int k = 0; k < 3; ++k)
+                {
+                    unsigned char temp = img.getPixel(i, j, k);
+                    img.setPixel(i, j, k , img.getPixel(i, img.height - 1 - j, k));
+                    img.setPixel(i, img.height - 1 - j, k, temp);
+                }
+            }
+        }
+        return; 
+    }
+       
+    }
+    
+
+
+void Merge(Image& img){
     
 }
 
-void Merge(Image& img){
-
-}
-
 void WanoLight(Image& img){
+    for (int i = 0, w = img.width ; i < w ; i++){
 
+        for (int j = 0, h = img.height ; j < h ; j++){
+            for (int k = 0; k < 2; ++k){
+                if ((img.getPixel(i, j, k) + 50) >= 255)
+                {
+                    img.setPixel(i, j, k, 255);
+                }
+                else 
+                {
+                    img.setPixel(i ,j , k, img.getPixel(i, j, k) + 50);
+                }
+        }
+
+       } 
+    }
 }
 
 void BlackandWhite(Image& img){
     
-	for (int i = 0; i < img.width; ++i) {
-		for (int j = 0; j < img.height; ++j) {
+	for (int i = 0, w = img.width; i < w; ++i) {
+		for (int j = 0, h = img.height; j < h; ++j) {
 			unsigned avg = 0;
 
 			for (int k = 0; k < 3; ++k) {
@@ -321,13 +345,13 @@ void BlackandWhite(Image& img){
 			}
 		}
 	}
-	
+
 }
 
 Image Rotate_90(Image& img) {
 	Image filtered(img.height, img.width);
-	for (int i = 0; i < img.height; ++i) {
-		for (int j = 0; j < img.width; ++j) {
+	for (int i = 0, h = img.height; i < h; ++i) {
+		for (int j = 0, w = img.width; j < w; ++j) {
 			for (int k = 0; k < 3; ++k) {
 				filtered.setPixel(img.height - 1 - i, j, k, (img.getPixel(j, i, k)));
 
@@ -340,8 +364,8 @@ Image Rotate_90(Image& img) {
 }
 Image Rotate_180(Image& img) {
 	Image filtered(img.width, img.height);
-	for (int i = 0; i < img.height; ++i) {
-		for (int j = 0; j < img.width; ++j) {
+	for (int i = 0, h = img.height; i < h; ++i) {
+		for (int j = 0, w = img.width; j < w; ++j) {
 			for (int k = 0; k < 3; ++k) {
 				filtered.setPixel(img.width - 1 - j, img.height - 1 - i, k, (img.getPixel(j, i, k)));
 
@@ -355,8 +379,8 @@ Image Rotate_180(Image& img) {
 }
 Image Rotate_270(Image& img) {
 	Image filtered(img.height, img.width);
-	for (int i = 0; i < img.height; ++i) {
-		for (int j = 0; j < img.width; ++j) {
+	for (int i = 0, h = img.height; i < h; ++i) {
+		for (int j = 0, w = img.width; j < w; ++j) {
 			for (int k = 0; k < 3; ++k) {
 				filtered.setPixel(i, img.width - 1 - j, k, (img.getPixel(j, i, k)));
 
@@ -377,7 +401,12 @@ cout << "90  for Rotate_90  Filter\n";
 cout << "180 for Rotate_180  Filter\n";
 cout << "270 for Rotate_270  Filter\n";
 cout << "Enter choice2: ";
-cin >> choice2;
+
+while (!(cin >> choice2) || (choice2 != 90 && choice2 != 180 && choice2 != 270)) {
+        cin.clear();            
+        cin.ignore(1000, '\n');  
+        cout << "Invalid choice! Please enter 90 or 180 or 270\n ";
+    }
 
 Image filtered;
 
@@ -395,16 +424,87 @@ img = filtered;
 }
 
 void DetectEdges(Image& img){
+    Image filtered = img;
+    for (int i = 0; i < img.width; ++i) {
+	for (int j = 0; j < img.height; ++j) {
+		unsigned avg = 0;
+
+		for (int k = 0; k < 3; ++k) {
+			avg += img(i, j, k);
+		}
+		avg /= 3;
+		img(i, j, 0) = avg;
+		img(i, j, 1) = avg;
+		img(i, j, 2) = avg;
+
+	}
+}
+for (int i = 1; i < img.width - 1; ++i) {
+	for (int j = 1; j < img.height - 1; ++j) {
+		int thresholed = 35;
+
+		int center = img(i, j, 0);
+		int left = img(i - 1, j, 0);
+		int right = img(i + 1, j, 0);
+		int top = img(i, j - 1, 0);
+		int bottom = img(i, j + 1, 0);
+		
+        int diffleft = abs(center - left);
+		int diffright = abs(center - right);
+		int difftop = abs(center - top);
+		int diffbottom = abs(center - bottom);
+
+		int maxdiff = max({ diffleft, diffright, difftop, diffbottom });
+
+		if (maxdiff >= thresholed) {
+			filtered.setPixel(i, j, 0, 0);
+			filtered.setPixel(i, j, 1, 0);
+			filtered.setPixel(i, j, 2, 0);
+
+
+		}
+		else {
+			filtered.setPixel(i, j, 0, 255);
+			filtered.setPixel(i, j, 1, 255);
+			filtered.setPixel(i, j, 2, 255);
+
+		}
+	}
+}
+img = filtered;
+
 
 }
 
 void OldTVEffect(Image& img){
+    Image filtered = img;
+for (int i = 0; i < img.width; ++i) {
+	unsigned img_filtered = 0;
+	for (int j = 0; j < img.height; ++j) {
+		int r, g, b;
+		if (j % 2 == 1) {
+			 r = filtered(i, j, 0) *= 0.4;
+			 g = filtered(i, j, 1) *= 0.4;
+			 b = filtered(i, j, 2) *= 0.4;
+
+			 r = max(0, min(r, 255));
+			 g = max(0, min(g, 255)); // to insure r,g,b between 0 and 255
+			 b = max(0, min(b, 255));
+
+			 filtered.setPixel(i, j, 0, r);
+			 filtered.setPixel(i, j, 1, g);
+			 filtered.setPixel(i, j, 2, b);
+
+		}
+	}
+}
+img = filtered;
 
 }
 
 void Invert(Image& img){
-    for (int x=0; x<img.width; x++){
-        for (int y=0;y<img.height; y++){
+    for (int x=0 , w = img.width; x < w; ++x){
+        for (int y=0 , h = img.height; y < h; ++y){
             for (int c =0;c<3;c++){
             img(x,y,c) = 255- img(x,y,c);
             }//will take every pixel , then take each channel value, returns 255 - channel value
@@ -417,8 +517,8 @@ void DarkenandLighten(Image& img){
     cout<<"1 lighten OR 2 darken ?";
     cin>>op;
     if(op==1){
-        for (int x=0; x<img.width; x++){
-            for (int y=0;y<img.height; y++){
+        for (int x=0 , w = img.width; x < w; ++x){
+            for (int y=0 , h = img.height; y < h; ++y){
                 for (int c =0;c<3;c++){
                     if((img(x,y,c) + 40)<255){
                         img(x,y,c) +=40;
@@ -430,8 +530,8 @@ void DarkenandLighten(Image& img){
             }
         }}
     else if(op==2){
-        for (int x=0; x<img.width; x++){
-            for (int y=0;y<img.height; y++){
+        for (int x=0 , w = img.width; x < w; ++x){
+            for (int y=0 , h = img.height; y < h; ++y){
                 for (int c =0;c<3;c++){
                     if((img(x,y,c) -40) >0){
                         img(x,y,c) -=40;
@@ -451,15 +551,114 @@ void Crop(Image& img){
 }
 
 void Purple(Image& img){
+    for (int i = 0, w = img.width ; i < w ; i++){
+       for (int j = 0, h = img.height ; j < h ; j++){
+        
+            unsigned char newRed = img.getPixel(i,j,0) * 0.7 ;
+            unsigned char newGreen = img.getPixel(i,j,1) * 0.2;
+            unsigned char newBlue = img.getPixel(i,j,2) * 0.9;
 
+            img.setPixel(i,j,0,newRed);
+            img.setPixel(i,j,1,newGreen);
+            img.setPixel(i,j,2,newBlue);
+
+       } 
+    }
 }
 
-void Frame(Image& img){
+void frame(Image& img) {
+    int size, choice;
 
+    cout << "Enter the size of your frame (1-10): ";
+    cin >> size;
+
+    cout << "\n-- Enter the color of the frame --\n";
+    cout << "1- Red\n";
+    cout << "2- Green\n";
+    cout << "3- Blue\n";
+    cout << "Choice: ";
+
+    while (!(cin >> choice) || choice < 1 || choice > 3) {
+        cout << "Invalid choice, please try again: ";
+        cin.clear();
+        cin.ignore(10000, '\n');
+    }
+
+    unsigned char red = 0, green = 0, blue = 0;
+    switch (choice) {
+        case 1:
+            red = 255;
+            break;
+        case 2:
+            green = 255;
+            break;
+        case 3:
+            blue = 255;
+            break;
+    }
+
+    int frameSize = size * 10;
+
+    int newWidth = img.width + (2 * frameSize);
+    int newHeight = img.height + (2 * frameSize);
+
+    Image newImg(newWidth, newHeight);
+
+    for (int x = 0; x < newWidth; x++) {
+        for (int y = 0; y < newHeight; y++) {
+            newImg.setPixel(x, y, 0, red);
+            newImg.setPixel(x, y, 1, green);
+            newImg.setPixel(x, y, 2, blue);
+        }
+    }
+
+    for (int x = 0; x < img.width; x++) {
+        for (int y = 0; y < img.height; y++) {
+            unsigned char origRed = img.getPixel(x, y, 0);
+            unsigned char origGreen = img.getPixel(x, y, 1);
+            unsigned char origBlue = img.getPixel(x, y, 2);
+
+            newImg.setPixel(x + frameSize, y + frameSize, 0, origRed);
+            newImg.setPixel(x + frameSize, y + frameSize, 1, origGreen);
+            newImg.setPixel(x + frameSize, y + frameSize, 2, origBlue);
+        }
+    }
+
+    img = newImg;
 }
 
 void Resizing(Image& img){
+    int newWidth, newHeight;
 
+    cout << "Enter new width: ";
+    cin >> newWidth;
+    cout << "Enter new height: ";
+    cin >> newHeight;
+
+    while ((!(cin >> newWidth) && !(cin >> newHeight) ) || newWidth <= 0 || newHeight <= 0) {
+        cout << "Invalid dimensions, please enter positive values: ";
+        cin.clear();
+        cin.ignore(10000, '\n');
+    }
+    
+    Image newImg(newWidth, newHeight);
+
+    for (int x = 0; x < newWidth; x++) {
+        for (int y = 0; y < newHeight; y++) {
+            int origX = x * img.width / newWidth;
+            int origY = y * img.height / newHeight;
+
+            unsigned char red = img.getPixel(origX, origY, 0);
+            unsigned char green = img.getPixel(origX, origY, 1);
+            unsigned char blue = img.getPixel(origX, origY, 2);
+
+            newImg.setPixel(x, y, 0, red);
+            newImg.setPixel(x, y, 1, green);
+            newImg.setPixel(x, y, 2, blue);
+        }
+    }
+
+    img = newImg;
 }
 
 void Blur(Image& img){
@@ -479,9 +678,9 @@ void Blur(Image& img){
 
     Image original = img;
 
-    for (int y = 0; y < img.height; y++){
-        for (int x = 0; x < img.width; x++){
-            for (int c = 0; c < 3; c++){
+    for (int y = 0, h = img.height; y < h; ++y){
+        for (int x = 0, w = img.width; x < w; ++x){
+            for (int c = 0; c < 3; ++c){
                 
                 int sum = 0;
                 int count = 0;
@@ -508,15 +707,15 @@ void Blur(Image& img){
 }
 
 void Infrared(Image& img){
-    for( int i = 0 ; i < img.width ; i++ ){
-        for ( int j = 0 ; j < img.height ; j++ ){
+    for( int i = 0 , w = img.width; i < w; ++i){
+        for ( int j = 0 , h = img.height; j < h; ++j){
         
             unsigned char Green = img.getPixel(i,j,1);
             unsigned char Blue = img.getPixel(i,j,2);
             
             unsigned char newRed = 255;
-            unsigned char newGreen = 255 - Blue;
-            unsigned char newBlue = 255 - Green;
+            unsigned char newGreen = 255 - Green;
+            unsigned char newBlue = 255 - Blue;
 
             img.setPixel(i,j,0,newRed);
             img.setPixel(i,j,1,newGreen);
@@ -532,5 +731,5 @@ void Infrared(Image& img){
 
 
 
-    
+
 
