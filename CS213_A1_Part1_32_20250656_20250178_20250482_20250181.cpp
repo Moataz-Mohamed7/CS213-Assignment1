@@ -590,7 +590,6 @@ int threshold = 122;
 void OldTVEffect(Image& img){
 Image filtered = img;
     for (int i = 0; i < img.width; ++i) {
-        unsigned img_filtered = 0;
         for (int j = 0; j < img.height; ++j) {
             int r = filtered(i, j, 0);
             int g = filtered(i, j, 1);
@@ -604,7 +603,7 @@ Image filtered = img;
 
                 int noise = (rand() %71 - 35); // gives random numbers between -35 and 35
                 r = max(0, min(r + noise , 255));
-                g = max(0, min(g + noise , 255)); // to insure r,g,b between 0 and 255 add light noise by adding random numbers to the channels
+                g = max(0, min(g + noise , 255)); // to insure r,g,b between 0 and 255 and add light noise by adding random numbers to the channels
                 b = max(0, min(b + noise , 255));
 
                 filtered.setPixel(i, j, 0, r);
