@@ -13,6 +13,7 @@
 //   Section 31,32 Object Oriented Programming (OOP) 
 
 #include "Image_Class.h"
+#include <algorithm>
 #include <iostream>
 #include <string>
 
@@ -293,6 +294,59 @@ void Flip(Image& img){
 
 
 void Merge(Image& img){
+    
+    Image img2; string image_name;
+   loadImage(img2, image_name);
+   if (img.width != img2.width || img.height != img2.height)
+   {
+        int choice;
+        cout << "1 Resize and then Merge\n";
+        cout << "2 Merge the common area between both\n";
+
+        while (!(cin >> choice) || (choice != 1 && choice != 2)) {
+            cin.clear();            
+            cin.ignore(1000, '\n');  
+            cout << "Invalid choice! Please enter 1 to resize or 2 to merge common area: ";
+        }
+
+        if (choice == 1){
+            //TBC
+        }
+        else 
+        {
+            int minwidth = min (img.width , img2.width);
+            int minheight = min (img.height , img2.height);
+            Image merged (minwidth, minheight);
+            for (int i = 0, w = minwidth; i < w; ++i)
+            {
+                for (int j = 0, h = minheight; j < h; ++j)
+                {
+                    for(int k = 0; k < 3; ++k)
+                    {
+                        unsigned char newpixel = (img.getPixel(i, j, k) + img2.getPixel(i, j, k)) / 2;
+                        merged.setPixel(i, j, k, newpixel);          
+                    }
+                }
+            }
+            img = merged;
+        }
+    }
+   else 
+   {
+    // merge
+    for (int i = 0, w = img.width; i < w; ++i)
+    {
+        for (int j = 0, h = img.height; j < h; ++j)
+        {
+            for(int k = 0; k < 3 ; ++k)
+            {
+                unsigned char newpixel = (img.getPixel(i, j, k) + img2.getPixel(i, j, k)) / 2;
+                img.setPixel(i, j, k, newpixel);          
+            }
+        }
+    }
+
+   }
 
 }
 
