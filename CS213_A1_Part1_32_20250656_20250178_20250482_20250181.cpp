@@ -533,6 +533,20 @@ void DetectEdges(Image& img){
 		img(i, j, 0) = avg;
 		img(i, j, 1) = avg;
 		img(i, j, 2) = avg;
+int threshold = 122;
+			if (avg >= threshold) {
+				img.setPixel(i, j, 0, 255);
+				img.setPixel(i, j, 1, 255);
+				img.setPixel(i, j, 2, 255);
+			}
+			else {
+				img.setPixel(i, j, 0, 0);
+				img.setPixel(i, j, 1, 0);
+				img.setPixel(i, j, 2, 0);
+
+			}
+
+
 
 	}
 }
