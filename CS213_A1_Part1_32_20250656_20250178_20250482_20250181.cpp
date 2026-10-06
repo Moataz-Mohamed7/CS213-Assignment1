@@ -667,19 +667,34 @@ void Purple(Image& img){
 }
 
 void Frame(Image& img) {
+    int frameType;
+    cout << "\n--- Choose Frame Type ---\n";
+    cout << "1. Simple Frame\n";
+    cout << "2. Fancy Frame\n";
+    cout << "Enter choice (1 or 2): ";
+
+    while (!(cin >> frameType) || (frameType != 1 && frameType != 2)) {
+        cout << "Invalid choice, please enter 1 or 2: ";
+        cin.clear();
+        cin.ignore(10000, '\n');
+    }
+
     int size, choice;
-
     cout << "Enter the size of your frame (1-10): ";
-    cin >> size;
+    while (!(cin >> size) || size < 1 || size > 10) {
+        cout << "Invalid size! Enter a value between 1 and 10: ";
+        cin.clear();
+        cin.ignore(10000, '\n');
+    }
 
-    cout << "\n-- Enter the color of the frame --\n";
+    cout << "\n-- Enter the main color of the frame --\n";
     cout << "1- Red\n";
     cout << "2- Green\n";
     cout << "3- Blue\n";
-    cout << "Choice: ";
+    cout << "Enter your choice: ";
 
     while (!(cin >> choice) || choice < 1 || choice > 3) {
-        cout << "Invalid choice, please try again: ";
+        cout << "\nInvalid choice, please try again: ";
         cin.clear();
         cin.ignore(10000, '\n');
     }
@@ -704,13 +719,38 @@ void Frame(Image& img) {
 
     Image newImg(newWidth, newHeight);
 
-    for (int x = 0; x < newWidth; ++x) {
-        for (int y = 0; y < newHeight; ++y) {
-            newImg.setPixel(x, y, 0, red);
-            newImg.setPixel(x, y, 1, green);
-            newImg.setPixel(x, y, 2, blue);
+    for (int x = 0; x < newWidth; x++) {
+        for (int y = 0; y < newHeight; y++) {
+            
+            if (frameType == 1){       
+                newImg.setPixel(x, y, 0, red);
+                newImg.setPixel(x, y, 1, green);
+                newImg.setPixel(x, y, 2, blue);
+            }
+            else if (frameType == 2) {
+                int borderOuter = frameSize / 4;
+                int borderInner = frameSize / 2;
+
+                 if ((x >= borderOuter && x <= borderOuter + 3) || 
+                    (x >= newWidth - borderOuter - 3 && x <= newWidth - borderOuter) ||
+                    (y >= borderOuter && y <= borderOuter + 3) || 
+                    (y >= newHeight - borderOuter - 3 && y <= newHeight - borderOuter) ||
+                    (x >= borderInner && x <= borderInner + 3) || 
+                    (x >= newWidth - borderInner- 3 && x <= newWidth - borderInner) ||
+                    (y >= borderInner && y <= borderInner + 3) || 
+                    (y >= newHeight - borderInner - 3 && y <= newHeight - borderInner)){ 
+                    
+                    newImg.setPixel(x, y, 0, 255);
+                    newImg.setPixel(x, y, 1, 255);
+                    newImg.setPixel(x, y, 2, 255);
+                } else {
+                    newImg.setPixel(x, y, 0, red);
+                    newImg.setPixel(x, y, 1, green);
+                    newImg.setPixel(x, y, 2, blue);
+                }
         }
     }
+}
 
     for (int x = 0; x < img.width; ++x) {
         for (int y = 0; y < img.height; ++y) {
