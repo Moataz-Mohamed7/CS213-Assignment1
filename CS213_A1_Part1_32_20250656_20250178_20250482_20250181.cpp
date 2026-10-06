@@ -16,6 +16,7 @@
 #include <algorithm>
 #include <iostream>
 #include <string>
+# include<stdlib.h>
 
 
 using namespace std;
@@ -591,21 +592,26 @@ Image filtered = img;
     for (int i = 0; i < img.width; ++i) {
         unsigned img_filtered = 0;
         for (int j = 0; j < img.height; ++j) {
-            int r, g, b;
-            if (j % 2 == 1) {
-                r = filtered(i, j, 0) *= 0.4;
-                g = filtered(i, j, 1) *= 0.4;
-                b = filtered(i, j, 2) *= 0.4;
+            int r = filtered(i, j, 0);
+            int g = filtered(i, j, 1);
+            int b = filtered(i, j, 2);
 
-                r = max(0, min(r, 255));
-                g = max(0, min(g, 255)); // to insure r,g,b between 0 and 255
-                b = max(0, min(b, 255));
+            if (j % 4 == 0) {
+                r  *= 0.3;
+                g  *= 0.3;
+                b  *= 0.3;
+                }
+
+                int noise = (rand() %71 - 35); // gives random numbers between -35 and 35
+                r = max(0, min(r + noise , 255));
+                g = max(0, min(g + noise , 255)); // to insure r,g,b between 0 and 255 add light noise by adding random numbers to the channels
+                b = max(0, min(b + noise , 255));
 
                 filtered.setPixel(i, j, 0, r);
                 filtered.setPixel(i, j, 1, g);
                 filtered.setPixel(i, j, 2, b);
 
-            }
+            
         }
     }
 
