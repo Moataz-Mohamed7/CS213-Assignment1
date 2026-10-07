@@ -16,7 +16,8 @@
 #include <algorithm>
 #include <iostream>
 #include <string>
-# include<stdlib.h>
+#include<stdlib.h>
+#include<cmath>
 
 
 using namespace std;
@@ -43,6 +44,7 @@ void Frame(Image& img);
 void Resizing(Image& img);
 void Blur(Image& img);
 void Infrared(Image& img);
+void skewing(Image& img , double angle);
 
 
 int main() 
@@ -50,6 +52,7 @@ int main()
     int choice;
     char save;
     string img_name;
+    double angle  = -40;
 
     cout << "Welcome to Baby Photoshop!\n";
     //i declared here the Current Image variable after i got the img_name to avoid setting the default parameters in the Image class. 
@@ -60,7 +63,7 @@ int main()
 
     do {
         choice = displayMenu();
-
+       
         switch (choice) {
             case 1:
                 cout << "Save current image before loading new image? (y/n): ";
@@ -134,6 +137,10 @@ int main()
                 OldTVEffect(CurrentImage);
                 saveImage(CurrentImage, img_name);
                 break;
+             case 18:
+             skewing(CurrentImage,angle);
+             saveImage(CurrentImage, img_name);
+            break;
             case 20:
                 saveImage(CurrentImage, img_name);
                 break;
@@ -219,6 +226,7 @@ int displayMenu() {
     cout << "15. Infrared\n";
     cout << "16. Merge\n";
     cout << "17. Old TV\n";
+    cout << "18. skewing\n";
     cout << "20. Save image\n";
     cout << "0. Exit\n";
     
@@ -595,13 +603,13 @@ Image filtered = img;
             int g = filtered(i, j, 1);
             int b = filtered(i, j, 2);
 
-            if (j % 4 == 0) {
-                r  *= 0.3;
-                g  *= 0.3;
-                b  *= 0.3;
+            if (j % 3 == 0) {
+                r  *= 0.2;
+                g  *= 0.2;
+                b  *= 0.2;
                 }
 
-                int noise = (rand() %71 - 35); // gives random numbers between -35 and 35
+                int noise = (rand() %101 - 50); // generate random numbers between -50 and 50
                 r = max(0, min(r + noise , 255));
                 g = max(0, min(g + noise , 255)); // to insure r,g,b between 0 and 255 and add light noise by adding random numbers to the channels
                 b = max(0, min(b + noise , 255));
@@ -901,6 +909,61 @@ void Infrared(Image& img){
             
         }
     }
+}
+
+void skewing(Image& img , double angle){
+    int a = angle ;
+    if(abs(a) % 90 == 0){
+        return;
+    }
+
+double radian = angle *  3.141592653589793/ 180;
+
+double tangent = tan(radian); // calculate slope that the image will shift with it
+int set_negative_pixels =0 ; // handles -ve shift or prevent newcolumn from being -ve
+
+int maxshift = (img.height -1) * tangent; // maximum shift that the image can reach (last row * tangent)
+
+if(maxshift<0){
+
+set_negative_pixels = - maxshift;
+}
+
+int newWidth = img.width +abs(maxshift); // maximum width that the image can reach after shifting
+
+Image result (newWidth,img.height);
+
+for (int i = 0; i < newWidth; ++i) {
+    for (int j = 0; j < img.height; ++j) { // this nested  loops to fill background with white to avoid leftover pixels or garbage values
+        for (int c = 0; c < 3; ++c) {
+            result.setPixel(i, j, c, 0); 
+            }
+      }
+}
+
+for(int y=0 ; y<img.height ; y++){
+
+    int shift =(img.height - 1 - y) * tangent;
+
+     for(int x =0 ; x <img.width ; x++){
+
+        int newX = x + shift + set_negative_pixels ; // make new column = old column + shift +0 for +ve angles
+                                                     // make new column = old column + shift + set_negative_pexils for handling -ve pixels resulting from tan(-ve angle)
+
+ if (newX >= 0 && newX < newWidth){
+            
+                for (int c = 0; c < 3; c++){
+                
+                    result.setPixel(newX, y, c, img.getPixel(x, y, c));
+
+
+                        }
+                 }
+          }
+
+
+     }
+      img = result;
 }
 
 
