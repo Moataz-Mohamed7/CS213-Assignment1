@@ -52,7 +52,7 @@ int main()
     int choice;
     char save;
     string img_name;
-    double angle  = -40;
+    double angle;
 
     cout << "Welcome to Baby Photoshop!\n";
     //i declared here the Current Image variable after i got the img_name to avoid setting the default parameters in the Image class. 
