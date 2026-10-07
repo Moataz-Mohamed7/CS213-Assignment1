@@ -13,9 +13,11 @@
 //   Section 31,32 Object Oriented Programming (OOP) 
 
 #include "Image_Class.h"
+#include <algorithm>
 #include <iostream>
 #include <string>
-#include <algorithm>
+# include<stdlib.h>
+
 
 using namespace std;
 
@@ -26,6 +28,8 @@ void saveImage(Image& img, const string& img_name);
 void Grayscale(Image& img);
 void Flip(Image& img);
 void Merge(Image& img);
+void resizelogic (Image& img, int maxWidth ,int maxHeight); // small function to keep the code clean
+void mergelogic(Image& img, Image& img2); // small function to keep the code clean
 void WanoLight(Image& img);
 void BlackandWhite(Image& img);
 void Rotate(Image& img);
@@ -296,9 +300,99 @@ void Flip(Image& img){
 }
     
 
-void Merge(Image& img){
-    
+void Merge(Image& img){    
+    Image img2; string image_name;
+   loadImage(img2, image_name);
+
+   if (img.width != img2.width || img.height != img2.height)
+   {
+        int choice;
+        cout << "1 Resize and then Merge\n";
+        cout << "2 Merge the common area between both\n";
+
+        while (!(cin >> choice) || (choice != 1 && choice != 2)) {
+            cin.clear();            
+            cin.ignore(1000, '\n');  
+            cout << "Invalid choice! Please enter 1 to resize or 2 to merge common area: ";
+        }
+
+        if (choice == 1){
+            int maxWidth = max(img.width, img2.width);
+            int maxHeight = max(img.height, img2.height);
+
+            resizelogic(img, maxWidth, maxHeight);
+            resizelogic(img2, maxWidth, maxHeight);
+            // now they are the same size so we can merge them. 
+            mergelogic(img, img2);
+        }
+        else 
+        {
+            int minwidth = min (img.width , img2.width);
+            int minheight = min (img.height , img2.height);
+
+            Image merged (minwidth, minheight);
+
+            for (int i = 0, w = minwidth; i < w; ++i)
+            {
+                for (int j = 0, h = minheight; j < h; ++j)
+                {
+                    for(int k = 0; k < 3; ++k)
+                    {
+                        unsigned char newpixel = (img.getPixel(i, j, k) + img2.getPixel(i, j, k)) / 2;
+                        merged.setPixel(i, j, k, newpixel);          
+                    }
+                }
+            }
+
+            img = merged;
+        }
+    }
+   else 
+   {
+    mergelogic(img, img2);
+   }
+
 }
+void resizelogic (Image& img, int maxWidth ,int maxHeight) {
+    if (img.width == maxWidth && img.height == maxHeight) {
+        return;
+    }
+    Image newImg(maxWidth, maxHeight);
+
+    for (int x = 0; x < maxWidth; ++x) {
+        for (int y = 0; y < maxHeight; ++y) {
+            int origX = x * img.width / maxWidth;
+            int origY = y * img.height / maxHeight;
+
+            unsigned char red = img.getPixel(origX, origY, 0);
+            unsigned char green = img.getPixel(origX, origY, 1);
+            unsigned char blue = img.getPixel(origX, origY, 2);
+
+            newImg.setPixel(x, y, 0, red);
+            newImg.setPixel(x, y, 1, green);
+            newImg.setPixel(x, y, 2, blue);
+        }
+    }
+
+    img = newImg;
+
+}
+
+void mergelogic(Image& img, Image& img2) {
+    for (int i = 0, w = img.width; i < w; ++i)
+    {
+        for (int j = 0, h = img.height; j < h; ++j)
+        {
+            for(int k = 0; k < 3 ; ++k)
+            {
+                unsigned char newpixel = (img.getPixel(i, j, k) + img2.getPixel(i, j, k)) / 2;
+                img.setPixel(i, j, k, newpixel);          
+            }
+        }
+    }
+
+}
+    
 
 void WanoLight(Image& img){
     for (int i = 0, w = img.width ; i < w ; i++){
@@ -313,7 +407,7 @@ void WanoLight(Image& img){
                 {
                     img.setPixel(i ,j , k, img.getPixel(i, j, k) + 50);
                 }
-        }
+            }
 
        } 
     }
@@ -348,6 +442,7 @@ void BlackandWhite(Image& img){
 			}
 		}
 	}
+
 }
 
 Image Rotate_90(Image& img) {
@@ -424,7 +519,7 @@ void Rotate(Image& img){
     }
     img = filtered;
 
-    }
+}
 
 void DetectEdges(Image& img){
     Image filtered = img;
@@ -439,6 +534,20 @@ void DetectEdges(Image& img){
 		img(i, j, 0) = avg;
 		img(i, j, 1) = avg;
 		img(i, j, 2) = avg;
+int threshold = 122;
+			if (avg >= threshold) {
+				img.setPixel(i, j, 0, 255);
+				img.setPixel(i, j, 1, 255);
+				img.setPixel(i, j, 2, 255);
+			}
+			else {
+				img.setPixel(i, j, 0, 0);
+				img.setPixel(i, j, 1, 0);
+				img.setPixel(i, j, 2, 0);
+
+			}
+
+
 
 	}
 }
@@ -481,23 +590,27 @@ void DetectEdges(Image& img){
 void OldTVEffect(Image& img){
 Image filtered = img;
     for (int i = 0; i < img.width; ++i) {
-        unsigned img_filtered = 0;
         for (int j = 0; j < img.height; ++j) {
-            int r, g, b;
-            if (j % 2 == 1) {
-                r = filtered(i, j, 0) *= 0.4;
-                g = filtered(i, j, 1) *= 0.4;
-                b = filtered(i, j, 2) *= 0.4;
+            int r = filtered(i, j, 0);
+            int g = filtered(i, j, 1);
+            int b = filtered(i, j, 2);
 
-                r = max(0, min(r, 255));
-                g = max(0, min(g, 255)); // to insure r,g,b between 0 and 255
-                b = max(0, min(b, 255));
+            if (j % 4 == 0) {
+                r  *= 0.3;
+                g  *= 0.3;
+                b  *= 0.3;
+                }
+
+                int noise = (rand() %71 - 35); // gives random numbers between -35 and 35
+                r = max(0, min(r + noise , 255));
+                g = max(0, min(g + noise , 255)); // to insure r,g,b between 0 and 255 and add light noise by adding random numbers to the channels
+                b = max(0, min(b + noise , 255));
 
                 filtered.setPixel(i, j, 0, r);
                 filtered.setPixel(i, j, 1, g);
                 filtered.setPixel(i, j, 2, b);
 
-            }
+            
         }
     }
 
@@ -553,28 +666,12 @@ void DarkenandLighten(Image& img){
 }
 
 void Crop(Image& img){
-    int W,H,cx,cy,w,h,x,y;
-    cx=0;
-    cout<<"please enter the starting point X,Y: ";
-    cin>>x>>y;
-    cout<<"Please enter the desired dimensions W*H : ";
-    cin>>W>>H;
-    Image cropped(W,H);
-    for (; cx < W ;cx++){
-        cy=0;
-        for (; cy < H ;cy++){
-            for(int c=0;c<3;c++){
-                cropped(cx,cy,c) = img(x+cx,y+cy,c) ;
-            }
 
-        }
-    }
-    img = cropped;
 }
 
 void Purple(Image& img){
     for (int i = 0, w = img.width ; i < w ; i++){
-        for (int j = 0, h = img.height ; j < h ; j++){
+       for (int j = 0, h = img.height ; j < h ; j++){
         
             unsigned char newRed = img.getPixel(i,j,0) * 0.7 ;
             unsigned char newGreen = img.getPixel(i,j,1) * 0.2;
@@ -584,24 +681,39 @@ void Purple(Image& img){
             img.setPixel(i,j,1,newGreen);
             img.setPixel(i,j,2,newBlue);
 
-        } 
+       } 
     }
 }
 
 void Frame(Image& img) {
+    int frameType;
+    cout << "\n--- Choose Frame Type ---\n";
+    cout << "1. Simple Frame\n";
+    cout << "2. Fancy Frame\n";
+    cout << "Enter choice (1 or 2): ";
+
+    while (!(cin >> frameType) || (frameType != 1 && frameType != 2)) {
+        cout << "Invalid choice, please enter 1 or 2: ";
+        cin.clear();
+        cin.ignore(10000, '\n');
+    }
+
     int size, choice;
-
     cout << "Enter the size of your frame (1-10): ";
-    cin >> size;
+    while (!(cin >> size) || size < 1 || size > 10) {
+        cout << "Invalid size! Enter a value between 1 and 10: ";
+        cin.clear();
+        cin.ignore(10000, '\n');
+    }
 
-    cout << "\n-- Enter the color of the frame --\n";
+    cout << "\n-- Enter the main color of the frame --\n";
     cout << "1- Red\n";
     cout << "2- Green\n";
     cout << "3- Blue\n";
-    cout << "Choice: ";
+    cout << "Enter your choice: ";
 
     while (!(cin >> choice) || choice < 1 || choice > 3) {
-        cout << "Invalid choice, please try again: ";
+        cout << "\nInvalid choice, please try again: ";
         cin.clear();
         cin.ignore(10000, '\n');
     }
@@ -628,14 +740,39 @@ void Frame(Image& img) {
 
     for (int x = 0; x < newWidth; x++) {
         for (int y = 0; y < newHeight; y++) {
-            newImg.setPixel(x, y, 0, red);
-            newImg.setPixel(x, y, 1, green);
-            newImg.setPixel(x, y, 2, blue);
+            
+            if (frameType == 1){       
+                newImg.setPixel(x, y, 0, red);
+                newImg.setPixel(x, y, 1, green);
+                newImg.setPixel(x, y, 2, blue);
+            }
+            else if (frameType == 2) {
+                int borderOuter = frameSize / 4;
+                int borderInner = frameSize / 2;
+
+                 if ((x >= borderOuter && x <= borderOuter + 3) || 
+                    (x >= newWidth - borderOuter - 3 && x <= newWidth - borderOuter) ||
+                    (y >= borderOuter && y <= borderOuter + 3) || 
+                    (y >= newHeight - borderOuter - 3 && y <= newHeight - borderOuter) ||
+                    (x >= borderInner && x <= borderInner + 3) || 
+                    (x >= newWidth - borderInner- 3 && x <= newWidth - borderInner) ||
+                    (y >= borderInner && y <= borderInner + 3) || 
+                    (y >= newHeight - borderInner - 3 && y <= newHeight - borderInner)){ 
+                    
+                    newImg.setPixel(x, y, 0, 255);
+                    newImg.setPixel(x, y, 1, 255);
+                    newImg.setPixel(x, y, 2, 255);
+                } else {
+                    newImg.setPixel(x, y, 0, red);
+                    newImg.setPixel(x, y, 1, green);
+                    newImg.setPixel(x, y, 2, blue);
+                }
         }
     }
+}
 
-    for (int x = 0; x < img.width; x++) {
-        for (int y = 0; y < img.height; y++) {
+    for (int x = 0; x < img.width; ++x) {
+        for (int y = 0; y < img.height; ++y) {
             unsigned char origRed = img.getPixel(x, y, 0);
             unsigned char origGreen = img.getPixel(x, y, 1);
             unsigned char origBlue = img.getPixel(x, y, 2);
@@ -668,8 +805,8 @@ void Resizing(Image& img){
     
     Image newImg(newWidth, newHeight);
 
-    for (int x = 0; x < newWidth; x++) {
-        for (int y = 0; y < newHeight; y++) {
+    for (int x = 0; x < newWidth; ++x) {
+        for (int y = 0; y < newHeight; ++y) {
             int origX = x * img.width / newWidth;
             int origY = y * img.height / newHeight;
 
