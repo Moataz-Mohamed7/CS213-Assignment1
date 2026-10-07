@@ -666,7 +666,23 @@ void DarkenandLighten(Image& img){
 }
 
 void Crop(Image& img){
+    int W,H,cx,cy,w,h,x,y;
+    cx=0;
+    cout<<"please enter the starting point X,Y: ";
+    cin>>x>>y;
+    cout<<"Please enter the desired dimensions W*H : ";
+    cin>>W>>H;
+    Image cropped(W,H);
+    for (; cx < W ;cx++){
+        cy=0;
+        for (; cy < H ;cy++){
+            for(int c=0;c<3;c++){
+                cropped(cx,cy,c) = img(x+cx,y+cy,c) ;
+            }
 
+        }
+    }
+    img = cropped;
 }
 
 void Purple(Image& img){
