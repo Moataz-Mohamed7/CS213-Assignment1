@@ -674,21 +674,25 @@ void DarkenandLighten(Image& img){
 }
 
 void Crop(Image& img){
-    int W,H,cx,cy,w,h,x,y;
-    cx=0;
+    int W,H,cx,cy,x,y;
     cout<<"please enter the starting point X,Y: ";
     cin>>x>>y;
     cout<<"Please enter the desired dimensions W*H : ";
     cin>>W>>H;
+    while(x <= 0 || y <= 0 || W <= 0 || H <= 0 || (x+W) > img.width || (y+H) > img.height) {
+        cout<<"invalid dimensions , try again.";
+        cout<<"please enter the starting point X,Y: ";
+        cin>>x>>y;
+        cout<<"Please enter the desired dimensions W*H : ";
+        cin>>W>>H;
+    }
     Image cropped(W,H);
-    for (; cx < W ;cx++){
-        cy=0;
-        for (; cy < H ;cy++){
+    for (cx = 0 ; cx < W ; cx++){
+        for (cy=0 ; cy < H ;cy++){
             for(int c=0;c<3;c++){
                 cropped(cx,cy,c) = img(x+cx,y+cy,c) ;
+                }
             }
-
-        }
     }
     img = cropped;
 }
