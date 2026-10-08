@@ -18,6 +18,7 @@
 #include <string>
 #include<stdlib.h>
 #include<cmath>
+#include<vector>
 
 
 using namespace std;
@@ -45,7 +46,7 @@ void Resizing(Image& img);
 void Blur(Image& img);
 void Infrared(Image& img);
 void skewing(Image& img , double angle);
-
+void OilPaintFilter(Image& img, int radius = 2, int numLevels = 30);
 
 int main() 
 {
@@ -137,9 +138,13 @@ int main()
                 OldTVEffect(CurrentImage);
                 saveImage(CurrentImage, img_name);
                 break;
-             case 18:
-             skewing(CurrentImage,angle);
-             saveImage(CurrentImage, img_name);
+            case 18:
+            skewing(CurrentImage,angle);
+            saveImage(CurrentImage, img_name);
+            break;
+            case 19:
+            OilPaintFilter(CurrentImage);
+            saveImage(CurrentImage, img_name);
             break;
             case 20:
                 saveImage(CurrentImage, img_name);
@@ -227,6 +232,7 @@ int displayMenu() {
     cout << "16. Merge\n";
     cout << "17. Old TV\n";
     cout << "18. skewing\n";
+    cout << "19. oil paint\n";
     cout << "20. Save image\n";
     cout << "0. Exit\n";
     
@@ -942,7 +948,7 @@ for (int i = 0; i < newWidth; ++i) {
         for (int c = 0; c < 3; ++c) {
             result.setPixel(i, j, c, 0); 
             }
-      }
+       }
 }
 
 for(int y=0 ; y<img.height ; y++){
@@ -962,17 +968,91 @@ for(int y=0 ; y<img.height ; y++){
 
 
                         }
-                 }
+                }
           }
 
 
-     }
-      img = result;
+    }
+        img = result;
 }
 
 
 
+void OilPaintFilter(Image& img, int radius, int numLevels) {
+    int width = img.width;
+    int height = img.height;
+    int channels = img.channels;
 
+    // Create a destination canvas of the same dimensions
+    Image output(width, height);
+
+    for (int x = 0; x < width; x++) {
+        for (int y = 0; y < height; y++) {
+
+            // Frequency counter and RGB sum accumulators for each intensity level
+            vector<int> intensityCount(numLevels, 0);
+            vector<int> sumR(numLevels, 0);
+            vector<int> sumG(numLevels, 0);
+            vector<int> sumB(numLevels, 0);
+
+            // 1. Iterate over the local neighborhood [-radius, +radius]
+            for (int dx = -radius; dx <= radius; dx++) {
+                for (int dy = -radius; dy <= radius; dy++) {
+                    
+                    int nx = x + dx;
+                    int ny = y + dy;
+
+                    // Boundary check to prevent reading out-of-bounds memory
+                    if (nx >= 0 && nx < width && ny >= 0 && ny < height) {
+                        
+                        int r = img(nx, ny, 0);
+                        int g = img(nx, ny, 1);
+                        int b = img(nx, ny, 2);
+
+                        // Calculate brightness / luminance
+                        int luminance = static_cast<int>(0.299 * r + 0.587 * g + 0.114 * b);
+
+                        // Quantize luminance into one of the numLevels bins
+                        int bin = (luminance * numLevels) / 256;
+                        if (bin >= numLevels) bin = numLevels - 1; // Clamp boundary edge case
+
+                        // Accumulate bin frequency and color sums
+                        intensityCount[bin]++;
+                        sumR[bin] += r;
+                        sumG[bin] += g;
+                        sumB[bin] += b;
+                    }
+                }
+            }
+
+            // 2. Find the intensity bin with the maximum frequency (most common tone)
+            int maxBin = 0;
+            int maxCount = 0;
+
+            for (int i = 0; i < numLevels; i++) {
+                if (intensityCount[i] > maxCount) {
+                    maxCount = intensityCount[i];
+                    maxBin = i;
+                }
+            }
+
+            // 3. Compute average color for the most dominant bin and write to output
+            if (maxCount > 0) {
+                output(x, y, 0) = sumR[maxBin] / maxCount;
+                output(x, y, 1) = sumG[maxBin] / maxCount;
+                output(x, y, 2) = sumB[maxBin] / maxCount;
+                
+                // Copy Alpha channel if using 4-channel RGBA images
+                if (channels == 4) {
+                    output(x, y, 3) = img(x, y, 3);
+                }
+            }
+        }
+    }
+
+    // Overwrite the original image reference with the output
+    img = output;
+}
 
 
 
