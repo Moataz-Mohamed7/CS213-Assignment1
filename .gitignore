@@ -21,3 +21,8 @@ obj/
 *.pdb
 .DS_Store
 Thumbs.db
+build*/
+CMakeLists.txt.user*
+*.autosave
+# keep the ready-to-run program in the repo
+!BabyPhotoshop_Qt/app/**
