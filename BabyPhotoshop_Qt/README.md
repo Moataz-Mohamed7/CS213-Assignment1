@@ -2,7 +2,7 @@
 
 Image processing app with a Qt Widgets GUI.
 
-![screenshot](images/screenshot.png)
+![screenshot](images/Screenshot.png)
 
 ## Run it (no installation needed, Windows 64-bit)
 1. Clone the repo (or Code > Download ZIP, then extract everything).
