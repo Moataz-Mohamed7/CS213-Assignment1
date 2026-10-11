@@ -538,32 +538,28 @@ void Rotate(Image& img){
 void DetectEdges(Image& img){
     Image filtered = img;
     for (int i = 0; i < img.width; ++i) {
-	for (int j = 0; j < img.height; ++j) {
-		unsigned avg = 0;
+        for (int j = 0; j < img.height; ++j) {
+            unsigned avg = 0;
 
-		for (int k = 0; k < 3; ++k) {
-			avg += img(i, j, k);
-		}
-		avg /= 3;
-		img(i, j, 0) = avg;
-		img(i, j, 1) = avg;
-		img(i, j, 2) = avg;
-int threshold = 122;
-			if (avg >= threshold) {
-				img.setPixel(i, j, 0, 255);
-				img.setPixel(i, j, 1, 255);
-				img.setPixel(i, j, 2, 255);
-			}
-			else {
-				img.setPixel(i, j, 0, 0);
-				img.setPixel(i, j, 1, 0);
-				img.setPixel(i, j, 2, 0);
-
-			}
-
-
-
-	}
+            for (int k = 0; k < 3; ++k) {
+                avg += img(i, j, k);
+            }
+            avg /= 3;
+            img(i, j, 0) = avg;
+            img(i, j, 1) = avg;
+            img(i, j, 2) = avg;
+            int threshold = 122;
+                if (avg >= threshold) {
+                    img.setPixel(i, j, 0, 255);
+                    img.setPixel(i, j, 1, 255);
+                    img.setPixel(i, j, 2, 255);
+                }
+                else {
+                    img.setPixel(i, j, 0, 0);
+                    img.setPixel(i, j, 1, 0);
+                    img.setPixel(i, j, 2, 0);
+                }
+        }
 }
     for (int i = 1; i < img.width - 1; ++i) {
         for (int j = 1; j < img.height - 1; ++j) {
@@ -652,11 +648,11 @@ void DarkenandLighten(Image& img){
         for (int x=0 , w = img.width; x < w; ++x){
             for (int y=0 , h = img.height; y < h; ++y){
                 for (int c =0;c<3;++c){
-                    if((img(x,y,c) + 40)<255){
-                        img(x,y,c) +=40;
+                    if((img(x,y,c) - 40) > 0){
+                        img(x,y,c) -=40;
                     }
                     else{
-                        img(x,y,c) = 255;
+                        img(x,y,c) = 0;
                     }
                 }
             }
@@ -666,11 +662,11 @@ void DarkenandLighten(Image& img){
         for (int x=0 , w = img.width; x < w; ++x){
             for (int y=0 , h = img.height; y < h; ++y){
                 for (int c =0;c<3;++c){
-                    if((img(x,y,c) -40) >0){
-                        img(x,y,c) -=40;
+                    if((img(x,y,c) + 40) < 255){
+                        img(x,y,c) +=40;
                     }
                     else{
-                        img(x,y,c) = 0;
+                        img(x,y,c) = 255;
                     }
                 }
             }
@@ -858,48 +854,51 @@ void Resizing(Image& img){
 }
 
 void Blur(Image& img){
-    
-    int radius;
-    cout << "Enter blur strength (1-10): ";
-    cin >> radius;
+    int w = img.width;
+    int h = img.height;
+    int choice;
+    cout << "Please choose blur scale from(1-10): ";
+    cin >> choice;
+    vector<vector<long long>> arrRed(w+1,vector<long long>(h + 1, 0));
+    vector<vector<long long>> arrGreen(w+1,vector<long long>(h + 1, 0));
+    vector<vector<long long>> arrBlue(w+1,vector<long long>(h + 1, 0));
 
-    if (radius < 1){
-        radius = 1;
-    }
+    for (int i = 1; i <= w; i++) {
+        for (int j = 1; j <= h; j++) {
+            unsigned char red = img.getPixel(i - 1, j - 1, 0);
+            unsigned char green = img.getPixel(i - 1, j - 1, 1);
+            unsigned char blue = img.getPixel(i - 1, j - 1, 2);
 
-
-    if (radius > 10){
-        radius = 10;
-    }
-
-    Image original = img;
-
-    for (int y = 0, h = img.height; y < h; ++y){
-        for (int x = 0, w = img.width; x < w; ++x){
-            for (int c = 0; c < 3; ++c){
-                
-                int sum = 0;
-                int count = 0;
-
-                for (int dy = -radius; dy <= radius; dy++){
-                    for (int dx = -radius; dx <= radius; dx++){
-                        
-                        int nx = x + dx;
-                        int ny = y + dy;
-
-                        if (nx >= 0 && nx < img.width && ny >= 0 && ny < img.height){
-                            sum += original.getPixel(nx, ny, c);
-                            count++;
-                        }
-                    }
-                }
-
-                img.setPixel(x, y, c, sum / count);
-            }
+            arrRed[i][j] = red + arrRed[i - 1][j] + arrRed[i][j - 1] - arrRed[i - 1][j - 1];
+            arrGreen[i][j] = green + arrGreen[i - 1][j] + arrGreen[i][j - 1] - arrGreen[i - 1][j - 1];
+            arrBlue[i][j] = blue + arrBlue[i - 1][j] + arrBlue[i][j - 1] - arrBlue[i - 1][j - 1];
         }
     }
+    
+    for (int i = 1; i <= w; i++) {
+        for (int j = 1; j <= h; j++) {
+            
+            int x1 = max<int>(1, i - choice);
+            int y1 = max<int>(1, j - choice);
+            int x2 = min<int>(w, i + choice);
+            int y2 = min<int>(h, j + choice);
 
-    cout << "Blur applied successfully!\n";
+            long long count = (x2 - x1 + 1) * (y2 - y1 + 1);
+
+            long long r_sum = arrRed[x2][y2] - arrRed[x1 - 1][y2] - arrRed[x2][y1 - 1] + arrRed[x1 - 1][y1 - 1];
+            long long g_sum = arrGreen[x2][y2] - arrGreen[x1 - 1][y2] - arrGreen[x2][y1 - 1] + arrGreen[x1 - 1][y1 - 1];
+            long long b_sum = arrBlue[x2][y2] - arrBlue[x1 - 1][y2] - arrBlue[x2][y1 - 1] + arrBlue[x1 - 1][y1 - 1];
+            
+            unsigned char blurred_r = r_sum / count;
+            unsigned char blurred_g = g_sum / count;
+            unsigned char blurred_b = b_sum / count;
+
+            img.setPixel(i - 1, j - 1, 0, blurred_r);
+            img.setPixel(i - 1, j - 1, 1, blurred_g);
+            img.setPixel(i - 1, j - 1, 2, blurred_b);
+        }
+        }
+
 }
 
 void Infrared(Image& img){

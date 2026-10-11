@@ -30,19 +30,18 @@ namespace {
 
 struct Theme {
     const char* name;
-    const char* window;        // background of the main window
-    const char* panel;         // side panel, menus, input boxes
-    const char* imageArea;     // area behind the picture
-    const char* text;          // main text color
-    const char* muted;         // secondary text color
-    const char* accent;        // buttons
-    const char* accentHover;   // button when mouse is over it
-    const char* accentPressed; // button while pressed
-    const char* border;        // thin lines and borders
+    const char* window;      
+    const char* panel;          
+    const char* imageArea;    
+    const char* text;           
+    const char* muted;         
+    const char* accent;        
+    const char* accentHover;   
+    const char* accentPressed;  
+    const char* border;        
 };
 
 const Theme kThemes[] = {
-    // name              window     panel      imageArea  text       muted      accent     hover      pressed    border
     { "Midnight Purple", "#14121f", "#1d1a2e", "#0e0c18", "#ece8f7", "#8d86a8", "#8b5cf6", "#a78bfa", "#7c3aed", "#34304d" },
     { "Ocean Blue",      "#0f1720", "#162330", "#0a1118", "#e6f0f7", "#7f94a6", "#3b82f6", "#60a5fa", "#2563eb", "#26384a" },
     { "Emerald Dark",    "#0f1a17", "#15251f", "#0a1210", "#e6f4ee", "#7fa093", "#10b981", "#34d399", "#059669", "#234036" },
@@ -55,35 +54,33 @@ const Theme kThemes[] = {
 
 constexpr int kThemeCount = static_cast<int>(sizeof(kThemes) / sizeof(kThemes[0]));
 
-} // namespace
+}  
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
 {
     resize(1100, 700);
-    createCentralArea();   // لازم الأول: بيعمل imageLabel_ والأزرار
-    createMenus();         // بيعمل عناصر القوايم اللي updateUi بتستخدمها
-    applyStyle();          // الستايل
-    updateUi();            // لازم آخر واحد: بيعتمد على اللي قبله
+    createCentralArea();     
+    createMenus();          
+    applyStyle();           
+    updateUi();            
 }
 
-// ---------------------------------------------------------------------
-// Layout: [ filters panel | image ]
-// ---------------------------------------------------------------------
+ 
 void MainWindow::createCentralArea()
 {
     auto* central = new QWidget(this);
     auto* mainLayout = new QHBoxLayout(central);
 
-    // ----- left side: the filter buttons -----
+ 
     auto* panel = new QWidget;
     panel->setObjectName("sidePanel");
     panelLayout_ = new QVBoxLayout(panel);
     panelLayout_->addWidget(new QLabel("<b>Filters</b>"));
 
-    // Filters that need no extra input: one click and done
+   
     addFilterButton("Grayscale",     Filters::grayscale);
-    addFilterButton("Black && White", Filters::blackAndWhite);   // && shows a single &
+    addFilterButton("Black && White", Filters::blackAndWhite);   
     addFilterButton("Invert",        Filters::invert);
     addFilterButton("Detect Edges",  Filters::detectEdges);
     addFilterButton("Wano Light",    Filters::wanoLight);
@@ -94,7 +91,7 @@ void MainWindow::createCentralArea()
     panelLayout_->addSpacing(10);
     panelLayout_->addWidget(new QLabel("<b>Filters with options</b>"));
 
-    // These open a small dialog first, then run the filter
+     
     addDialogButton("Flip",             &MainWindow::flipFilter);
     addDialogButton("Rotate",           &MainWindow::rotateFilter);
     addDialogButton("Darken / Lighten", &MainWindow::darkenLightenFilter);
@@ -106,28 +103,27 @@ void MainWindow::createCentralArea()
     addDialogButton("Skew",             &MainWindow::skewFilter);
     addDialogButton("Oil Paint", &MainWindow::oilPaintFilter);
 
-    panelLayout_->addStretch();   // pushes the buttons to the top
+    panelLayout_->addStretch();    
 
-    // Scroll area so the panel still works on small screens
+    
     auto* scroll = new QScrollArea;
     scroll->setWidget(panel);
     scroll->setWidgetResizable(true);
     scroll->setFixedWidth(240);
     scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
 
-    // ----- right side: the image -----
+    
     imageLabel_ = new QLabel("Open an image from File > Open");
     imageLabel_->setAlignment(Qt::AlignCenter);
-    imageLabel_->setObjectName("imageArea");    // "Ignored" = the label never forces the window to grow because of a big picture
+    imageLabel_->setObjectName("imageArea");    
     imageLabel_->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Ignored);
     imageLabel_->setMinimumSize(300, 300);
 
     mainLayout->addWidget(scroll);
-    mainLayout->addWidget(imageLabel_, 1);   // 1 = takes all the remaining space
+    mainLayout->addWidget(imageLabel_, 1);    
     setCentralWidget(central);
 }
 
-// Creates one button and connects it to a filter function
 void MainWindow::addFilterButton(const QString& text, FilterFunc filter)
 {
     auto* button = new QPushButton(text);
@@ -138,7 +134,7 @@ void MainWindow::addFilterButton(const QString& text, FilterFunc filter)
     });
 }
 
-// Same idea, but the button calls one of our own functions (which opens a dialog)
+ 
 void MainWindow::addDialogButton(const QString& text, void (MainWindow::*handler)())
 {
     auto* button = new QPushButton(text);
@@ -146,9 +142,7 @@ void MainWindow::addDialogButton(const QString& text, void (MainWindow::*handler
     connect(button, &QPushButton::clicked, this, handler);
 }
 
-// ---------------------------------------------------------------------
-// Menus
-// ---------------------------------------------------------------------
+ 
 void MainWindow::createMenus()
 {
     QMenu* fileMenu = menuBar()->addMenu("&File");
@@ -194,15 +188,12 @@ void MainWindow::createMenus()
 }
 
 
-// ---------------------------------------------------------------------
-// Open / Save
-// ---------------------------------------------------------------------
 void MainWindow::openImage()
 {
     QString path = QFileDialog::getOpenFileName(
         this, "Open Image", QString(), "Images (*.png *.jpg *.jpeg *.bmp)");
     if (path.isEmpty())
-        return;   // user pressed Cancel
+        return;   
 
     QImage img;
     if (!img.load(path)) {
@@ -210,7 +201,7 @@ void MainWindow::openImage()
         return;
     }
 
-    // Same format your Image class uses: 3 bytes per pixel (R, G, B)
+   
     current_ = img.convertToFormat(QImage::Format_RGB888);
     original_ = current_;
     currentPath_ = path;
@@ -246,7 +237,7 @@ void MainWindow::saveImageAs()
         return;
 
     if (QFileInfo(path).suffix().isEmpty())
-        path += ".png";   // user typed a name with no extension
+        path += ".png";   
 
     if (!current_.save(path, nullptr, 95)) {
         QMessageBox::warning(this, "Error", "Could not save the image.");
@@ -257,16 +248,14 @@ void MainWindow::saveImageAs()
     updateUi();
 }
 
-// ---------------------------------------------------------------------
-// Applying filters, Undo, Reset
-// ---------------------------------------------------------------------
+
 void MainWindow::applyFilter(const FilterFunc& filter)
 {
     if (!requireImage())
         return;
 
     QImage result;
-    QApplication::setOverrideCursor(Qt::WaitCursor);   // hourglass while working
+    QApplication::setOverrideCursor(Qt::WaitCursor);  
     try {
         result = filter(current_);
     } catch (const std::exception& e) {
@@ -279,9 +268,9 @@ void MainWindow::applyFilter(const FilterFunc& filter)
     if (result.isNull())
         return;
 
-    history_.push_back(current_);          // remember the old version for Undo
+    history_.push_back(current_);         
     if (history_.size() > 20)
-        history_.erase(history_.begin());  // keep only the last 20 steps
+        history_.erase(history_.begin());  
 
     current_ = result;
     showImage();
@@ -304,7 +293,7 @@ void MainWindow::resetImage()
     if (original_.isNull())
         return;
 
-    history_.push_back(current_);   // so Reset itself can be undone
+    history_.push_back(current_);  
     if (history_.size() > 20)
         history_.erase(history_.begin());
 
@@ -313,9 +302,7 @@ void MainWindow::resetImage()
     updateUi();
 }
 
-// ---------------------------------------------------------------------
-// Display helpers
-// ---------------------------------------------------------------------
+ 
 void MainWindow::showImage()
 {
     if (current_.isNull()) {
@@ -324,7 +311,7 @@ void MainWindow::showImage()
         return;
     }
 
-    // Scale the picture to fit the label while keeping its proportions
+   
     QPixmap pix = QPixmap::fromImage(current_);
     imageLabel_->setPixmap(
         pix.scaled(imageLabel_->size(), Qt::KeepAspectRatio, Qt::SmoothTransformation));
@@ -334,10 +321,10 @@ void MainWindow::resizeEvent(QResizeEvent *event)
 {
     QMainWindow::resizeEvent(event);
     if (imageLabel_)
-        showImage();   // re-scale the picture to the new window size
+        showImage();    
 }
 
-// Enables/disables menu items and updates title + status bar
+ 
 void MainWindow::updateUi()
 {
     const bool hasImage = !current_.isNull();
@@ -357,12 +344,6 @@ void MainWindow::updateUi()
     }
 }
 
-// =====================================================================
-// Filters with options: ask the user (this replaces your old cin),
-// then hand the answers to the filter through a lambda.
-// =====================================================================
-
-// Shows a message and returns false when no image is open
 bool MainWindow::requireImage()
 {
     if (current_.isNull()) {
@@ -382,9 +363,9 @@ void MainWindow::flipFilter()
     QString item = QInputDialog::getItem(
         this, "Flip", "How to flip your image:", options, 0, false, &ok);
     if (!ok)
-        return;   // Cancel
+        return;   
 
-    int choice = int(options.indexOf(item)) + 1;   // 1 or 2, exactly what Flip() expects
+    int choice = int(options.indexOf(item)) + 1;    
     applyFilter([choice](const QImage& img) { return Filters::flip(img, choice); });
 }
 
@@ -400,7 +381,7 @@ void MainWindow::rotateFilter()
     if (!ok)
         return;
 
-    int choice = int(options.indexOf(item)) + 1;   // 1 = 90, 2 = 180, 3 = 270
+    int choice = int(options.indexOf(item)) + 1;    
     applyFilter([choice](const QImage& img) { return Filters::rotate(img, choice); });
 }
 
@@ -416,7 +397,7 @@ void MainWindow::darkenLightenFilter()
     if (!ok)
         return;
 
-    int op = int(options.indexOf(item)) + 1;   // 1 = darken, 2 = lighten
+    int op = int(options.indexOf(item)) + 1;    
     applyFilter([op](const QImage& img) { return Filters::darkenAndLighten(img, op); });
 }
 
@@ -428,7 +409,7 @@ void MainWindow::cropFilter()
     const int imgW = current_.width();
     const int imgH = current_.height();
 
-    // A custom dialog: 4 number boxes (SpinBox) in a form
+    
     QDialog dialog(this);
     dialog.setWindowTitle("Crop");
 
@@ -443,7 +424,7 @@ void MainWindow::cropFilter()
     hSpin->setRange(1, imgH);
     hSpin->setValue(imgH);
 
-    // Keep the crop area INSIDE the image: when X moves, the max width shrinks
+   
     connect(xSpin, &QSpinBox::valueChanged, &dialog,
             [wSpin, imgW](int x) { wSpin->setMaximum(imgW - x); });
     connect(ySpin, &QSpinBox::valueChanged, &dialog,
@@ -499,9 +480,9 @@ void MainWindow::frameFilter()
     if (dialog.exec() != QDialog::Accepted)
         return;
 
-    int frameType = typeBox->currentIndex() + 1;   // 1 = simple, 2 = fancy
+    int frameType = typeBox->currentIndex() + 1;   
     int size = sizeSpin->value();
-    int color = colorBox->currentIndex() + 1;      // 1 = red, 2 = green, 3 = blue
+    int color = colorBox->currentIndex() + 1;      
     applyFilter([frameType, size, color](const QImage& img) {
         return Filters::frame(img, frameType, size, color);
     });
@@ -545,7 +526,6 @@ void MainWindow::mergeFilter()
     if (!requireImage())
         return;
 
-    // The second image comes from a file dialog (this replaces loadImage + cin)
     QString path = QFileDialog::getOpenFileName(
         this, "Choose the second image", QString(), "Images (*.png *.jpg *.jpeg *.bmp)");
     if (path.isEmpty())
@@ -558,7 +538,6 @@ void MainWindow::mergeFilter()
     }
     other = other.convertToFormat(QImage::Format_RGB888);
 
-    // We only ask about sizes when they differ (same as your original code)
     int choice = 1;
     if (other.size() != current_.size()) {
         QStringList options = {"Resize both images to the larger size",
@@ -569,7 +548,7 @@ void MainWindow::mergeFilter()
             options, 0, false, &ok);
         if (!ok)
             return;
-        choice = int(options.indexOf(item)) + 1;   // 1 = resize, 2 = common area
+        choice = int(options.indexOf(item)) + 1;    
     }
 
     applyFilter([other, choice](const QImage& img) {
@@ -581,9 +560,7 @@ void MainWindow::skewFilter()
 {
     if (!requireImage())
         return;
-
-    // Limited to +-60: tan() explodes near 90 degrees and the result image
-    // would become enormous (tan(89) is about 57 times the image height).
+ 
     bool ok = false;
     double angle = QInputDialog::getDouble(this, "Skew", "Angle in degrees (-60 to 60):",
                                            20.0, -60.0, 60.0, 1, &ok);
@@ -637,12 +614,10 @@ void MainWindow::applyStyle()
 {
     const Theme& t = kThemes[themeIndex_];
 
-    // ====== numbers you can change freely ======
-    const int radius   = 10;   // roundness of buttons and areas (0 = square)
-    const int padV     = 9;    // button height (vertical padding)
-    const int padH     = 14;   // button width (horizontal padding)
-    const int fontSize = 0;    // 0 = default font. Try 14 LAST, after everything else works
-    // ===========================================
+    const int radius   = 10;    
+    const int padV     = 9;    
+    const int padH     = 14;   
+    const int fontSize = 0;    
 
     const int smallRadius = qMax(2, radius - 4);
 
@@ -701,7 +676,6 @@ QScrollBar::handle:vertical:hover { background: @muted@; }
 QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }
 )CSS";
 
-    // Replace each @token@ with the theme value
     auto put = [&css](const char* token, const QString& value) {
         css.replace(QString(token), value);
     };

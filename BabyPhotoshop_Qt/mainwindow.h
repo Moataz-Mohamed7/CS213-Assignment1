@@ -19,7 +19,7 @@ public:
     ~MainWindow() override = default;
 
 protected:
-    // Called by Qt every time the window size changes (we re-scale the picture here)
+  
     void resizeEvent(QResizeEvent *event) override;
 
 private slots:
@@ -30,7 +30,7 @@ private slots:
     void resetImage();
 
 private:
-    // A "filter" = any function that takes a QImage and returns a new QImage
+  
     using FilterFunc = std::function<QImage(const QImage&)>;
 
     void createCentralArea();
@@ -43,8 +43,8 @@ private:
     bool requireImage();
     void addDialogButton(const QString& text, void (MainWindow::*handler)());
     void setTheme(int index);
-    int themeIndex_ = 0;   // which theme is active (0 = the first one)
-    // Filters that first ask the user for input (a dialog), then run
+    int themeIndex_ = 0;   
+  
     void flipFilter();
     void rotateFilter();
     void darkenLightenFilter();
@@ -56,10 +56,10 @@ private:
     void skewFilter();
     void oilPaintFilter();
 
-    QImage current_;               // the image we are editing right now
-    QImage original_;              // the image as it was when opened (for Reset)
-    QString currentPath_;          // file path of the opened/saved image
-    std::vector<QImage> history_;  // previous versions (for Undo)
+    QImage current_;              
+    QImage original_;              
+    QString currentPath_;          
+    std::vector<QImage> history_;   
 
     QLabel* imageLabel_ = nullptr;
     QVBoxLayout* panelLayout_ = nullptr;
@@ -70,4 +70,4 @@ private:
     QAction* resetAct_ = nullptr;
 };
 
-#endif // MAINWINDOW_H
+#endif  
