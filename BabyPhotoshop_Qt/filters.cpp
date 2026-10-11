@@ -391,15 +391,13 @@ void DarkenandLighten(Image& img, int op){
 
 void Crop(Image& img, int x, int y, int W, int H){
     int cx, cy;
-    cx=0;
     Image cropped(W,H);
-    for (; cx < W ;cx++){
-        cy=0;
-        for (; cy < H ;cy++){
+    for (cx = 0 ; cx < W ; cx++){
+        for (cy=0 ; cy < H ;cy++){
             for(int c=0;c<3;c++){
                 cropped(cx,cy,c) = img(x+cx,y+cy,c) ;
+                }
             }
-        }
     }
     img = cropped;
 }
@@ -572,50 +570,43 @@ void Infrared(Image& img){
     }
 }
 
-void skewing(Image& img , double angle){
-    int a = angle ;
-    if(abs(a) % 90 == 0){
-        return;
+void skewing(Image& img, double angle) {
+    int a = angle;
+    if (abs(a) % 90 == 0) return;
+
+    double radian = angle * 3.141592653589793 / 180.0;
+    double tangent = tan(radian);
+
+    int maxshift = (img.width - 1) * tangent;
+    int set_negative_pixels = 0;
+
+    if (maxshift < 0) {
+        set_negative_pixels = -maxshift;
     }
 
-    double radian = angle *  3.141592653589793/ 180;
+    int newHeight = img.height + abs(maxshift);
+    Image result(img.width, newHeight);
 
-    double tangent = tan(radian);  
-    int set_negative_pixels =0 ;  
-
-    int maxshift = (img.height -1) * tangent;  
-
-    if(maxshift<0){
-        set_negative_pixels = - maxshift;
-    }
-
-    int newWidth = img.width +abs(maxshift); 
-
-    Image result (newWidth,img.height);
-
-    for (int i = 0; i < newWidth; ++i) {
-        for (int j = 0; j < img.height; ++j) {  
+    for (int i = 0; i < img.width; ++i) {
+        for (int j = 0; j < newHeight; ++j) {
             for (int c = 0; c < 3; ++c) {
-                result.setPixel(i, j, c, 0);
+                result.setPixel(i, j, c, 255);
             }
         }
     }
 
-    for(int y=0 ; y<img.height ; y++){
-
-        int shift =(img.height - 1 - y) * tangent;
-
-        for(int x =0 ; x <img.width ; x++){
-
-            int newX = x + shift + set_negative_pixels ; 
-
-            if (newX >= 0 && newX < newWidth){
-                for (int c = 0; c < 3; c++){
-                    result.setPixel(newX, y, c, img.getPixel(x, y, c));
+    for (int x = 0; x < img.width; ++x) {
+        int shift = (img.width - 1 - x) * tangent;
+        for (int y = 0; y < img.height; ++y) {
+            int newY = y + shift + set_negative_pixels;
+            if (newY >= 0 && newY < newHeight) {
+                for (int c = 0; c < 3; ++c) {
+                    result.setPixel(x, newY, c, img.getPixel(x, y, c));
                 }
             }
         }
     }
+
     img = result;
 }
 
