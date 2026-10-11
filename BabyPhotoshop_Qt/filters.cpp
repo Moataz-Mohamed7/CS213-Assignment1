@@ -1,5 +1,3 @@
-// Qt headers FIRST, then Image_Class.h.
-// Image_Class.h defines macros like "pixel" and "ll" that could break Qt headers if they came after it.
 #include "filters.h"
 
 #include <cstring>
@@ -11,28 +9,23 @@
 #include <cmath>
 
 using namespace std;
-
-// =====================================================================
-// PART 1: Bridge between Qt's QImage and your Image class
-// =====================================================================
-
-// QImage -> Image
+ 
 static Image toImage(const QImage& q)
 {
-    // Force RGB, 3 bytes per pixel (same layout as your Image class)
+    
     QImage rgb = q.convertToFormat(QImage::Format_RGB888);
     int w = rgb.width();
     int h = rgb.height();
 
     Image img(w, h);
     for (int y = 0; y < h; ++y) {
-        // QImage rows can have padding at the end, so we copy row by row
+     
         memcpy(img.imageData + (size_t)y * w * 3, rgb.constScanLine(y), (size_t)w * 3);
     }
     return img;
 }
 
-// Image -> QImage
+ 
 static QImage toQImage(const Image& img)
 {
     if (img.width <= 0 || img.height <= 0 || img.imageData == nullptr)
@@ -44,12 +37,6 @@ static QImage toQImage(const Image& img)
     }
     return out;
 }
-
-// =====================================================================
-// PART 2: Your original filters (logic unchanged)
-// Only change: cin/cout removed, and the values the user used to type
-// now arrive as function parameters.
-// =====================================================================
 
 void Grayscale(Image& img){
     for ( int i = 0, w = img.width; i < w; ++i)
@@ -137,8 +124,7 @@ void mergelogic(Image& img, Image& img2) {
     }
 }
 
-// Merge: img2 (the second image) now comes from the GUI instead of loadImage(),
-// and "choice" comes from the GUI instead of cin.
+ 
 void Merge(Image& img, Image& img2, int choice){
     if (img.width != img2.width || img.height != img2.height)
     {
@@ -148,7 +134,7 @@ void Merge(Image& img, Image& img2, int choice){
 
             resizelogic(img, maxWidth, maxHeight);
             resizelogic(img2, maxWidth, maxHeight);
-            // now they are the same size so we can merge them.
+       
             mergelogic(img, img2);
         }
         else
@@ -348,9 +334,9 @@ void OldTVEffect(Image& img){
                 b  *= 0.2;
             }
 
-            int noise = (rand() %101 - 50); // generate random numbers between -50 and 50
+            int noise = (rand() %101 - 50);  
             r = max(0, min(r + noise , 255));
-            g = max(0, min(g + noise , 255)); // to insure r,g,b between 0 and 255 and add light noise by adding random numbers to the channels
+            g = max(0, min(g + noise , 255));  
             b = max(0, min(b + noise , 255));
 
             filtered.setPixel(i, j, 0, r);
@@ -367,12 +353,11 @@ void Invert(Image& img){
         for (int y=0 , h = img.height; y < h; ++y){
             for (int c =0;c<3;c++){
                 img(x,y,c) = 255- img(x,y,c);
-            }//will take every pixel , then take each channel value, returns 255 - channel value
+            } 
         }
     }
 }
 
-// op: 1 = Darken, 2 = Lighten  (direction fixed: darken subtracts, lighten adds)
 void DarkenandLighten(Image& img, int op){
     if(op==1){
         for (int x=0 , w = img.width; x < w; ++x){
@@ -404,18 +389,15 @@ void DarkenandLighten(Image& img, int op){
     }
 }
 
-// The bounds check (x + W <= width ...) moved to the wrapper Filters::crop below.
 void Crop(Image& img, int x, int y, int W, int H){
     int cx, cy;
-    cx=0;
     Image cropped(W,H);
-    for (; cx < W ;cx++){
-        cy=0;
-        for (; cy < H ;cy++){
+    for (cx = 0 ; cx < W ; cx++){
+        for (cy=0 ; cy < H ;cy++){
             for(int c=0;c<3;c++){
                 cropped(cx,cy,c) = img(x+cx,y+cy,c) ;
+                }
             }
-        }
     }
     img = cropped;
 }
@@ -435,7 +417,6 @@ void Purple(Image& img){
     }
 }
 
-// frameType: 1 simple / 2 fancy, size: 1-10, choice: 1 red / 2 green / 3 blue
 void Frame(Image& img, int frameType, int size, int choice) {
     unsigned char red = 0, green = 0, blue = 0;
     switch (choice) {
@@ -526,42 +507,49 @@ void Resizing(Image& img, int newWidth, int newHeight){
     img = newImg;
 }
 
-void Blur(Image& img, int radius){
+void Blur(Image& img, int choice){
+    int w = img.width;
+    int h = img.height;
+    vector<vector<long long>> arrRed(w+1,vector<long long>(h + 1, 0));
+    vector<vector<long long>> arrGreen(w+1,vector<long long>(h + 1, 0));
+    vector<vector<long long>> arrBlue(w+1,vector<long long>(h + 1, 0));
 
-    if (radius < 1){
-        radius = 1;
-    }
+    for (int i = 1; i <= w; i++) {
+        for (int j = 1; j <= h; j++) {
+            unsigned char red = img.getPixel(i - 1, j - 1, 0);
+            unsigned char green = img.getPixel(i - 1, j - 1, 1);
+            unsigned char blue = img.getPixel(i - 1, j - 1, 2);
 
-    if (radius > 10){
-        radius = 10;
-    }
-
-    Image original = img;
-
-    for (int y = 0, h = img.height; y < h; ++y){
-        for (int x = 0, w = img.width; x < w; ++x){
-            for (int c = 0; c < 3; ++c){
-
-                int sum = 0;
-                int count = 0;
-
-                for (int dy = -radius; dy <= radius; dy++){
-                    for (int dx = -radius; dx <= radius; dx++){
-
-                        int nx = x + dx;
-                        int ny = y + dy;
-
-                        if (nx >= 0 && nx < img.width && ny >= 0 && ny < img.height){
-                            sum += original.getPixel(nx, ny, c);
-                            count++;
-                        }
-                    }
-                }
-
-                img.setPixel(x, y, c, sum / count);
-            }
+            arrRed[i][j] = red + arrRed[i - 1][j] + arrRed[i][j - 1] - arrRed[i - 1][j - 1];
+            arrGreen[i][j] = green + arrGreen[i - 1][j] + arrGreen[i][j - 1] - arrGreen[i - 1][j - 1];
+            arrBlue[i][j] = blue + arrBlue[i - 1][j] + arrBlue[i][j - 1] - arrBlue[i - 1][j - 1];
         }
     }
+    
+    for (int i = 1; i <= w; i++) {
+        for (int j = 1; j <= h; j++) {
+            
+            int x1 = max<int>(1, i - choice);
+            int y1 = max<int>(1, j - choice);
+            int x2 = min<int>(w, i + choice);
+            int y2 = min<int>(h, j + choice);
+
+            long long count = (x2 - x1 + 1) * (y2 - y1 + 1);
+
+            long long r_sum = arrRed[x2][y2] - arrRed[x1 - 1][y2] - arrRed[x2][y1 - 1] + arrRed[x1 - 1][y1 - 1];
+            long long g_sum = arrGreen[x2][y2] - arrGreen[x1 - 1][y2] - arrGreen[x2][y1 - 1] + arrGreen[x1 - 1][y1 - 1];
+            long long b_sum = arrBlue[x2][y2] - arrBlue[x1 - 1][y2] - arrBlue[x2][y1 - 1] + arrBlue[x1 - 1][y1 - 1];
+            
+            unsigned char blurred_r = r_sum / count;
+            unsigned char blurred_g = g_sum / count;
+            unsigned char blurred_b = b_sum / count;
+
+            img.setPixel(i - 1, j - 1, 0, blurred_r);
+            img.setPixel(i - 1, j - 1, 1, blurred_g);
+            img.setPixel(i - 1, j - 1, 2, blurred_b);
+        }
+        }
+
 }
 
 void Infrared(Image& img){
@@ -582,52 +570,46 @@ void Infrared(Image& img){
     }
 }
 
-void skewing(Image& img , double angle){
-    int a = angle ;
-    if(abs(a) % 90 == 0){
-        return;
+void skewing(Image& img, double angle) {
+    int a = angle;
+    if (abs(a) % 90 == 0) return;
+
+    double radian = angle * 3.141592653589793 / 180.0;
+    double tangent = tan(radian);
+
+    int maxshift = (img.width - 1) * tangent;
+    int set_negative_pixels = 0;
+
+    if (maxshift < 0) {
+        set_negative_pixels = -maxshift;
     }
 
-    double radian = angle *  3.141592653589793/ 180;
+    int newHeight = img.height + abs(maxshift);
+    Image result(img.width, newHeight);
 
-    double tangent = tan(radian); // calculate slope that the image will shift with it
-    int set_negative_pixels =0 ; // handles -ve shift or prevent newcolumn from being -ve
-
-    int maxshift = (img.height -1) * tangent; // maximum shift that the image can reach (last row * tangent)
-
-    if(maxshift<0){
-        set_negative_pixels = - maxshift;
-    }
-
-    int newWidth = img.width +abs(maxshift); // maximum width that the image can reach after shifting
-
-    Image result (newWidth,img.height);
-
-    for (int i = 0; i < newWidth; ++i) {
-        for (int j = 0; j < img.height; ++j) { // this nested  loops to fill background to avoid leftover pixels or garbage values
+    for (int i = 0; i < img.width; ++i) {
+        for (int j = 0; j < newHeight; ++j) {
             for (int c = 0; c < 3; ++c) {
-                result.setPixel(i, j, c, 0);
+                result.setPixel(i, j, c, 255);
             }
         }
     }
 
-    for(int y=0 ; y<img.height ; y++){
-
-        int shift =(img.height - 1 - y) * tangent;
-
-        for(int x =0 ; x <img.width ; x++){
-
-            int newX = x + shift + set_negative_pixels ; // new column = old column + shift (+ offset for negative angles)
-
-            if (newX >= 0 && newX < newWidth){
-                for (int c = 0; c < 3; c++){
-                    result.setPixel(newX, y, c, img.getPixel(x, y, c));
+    for (int x = 0; x < img.width; ++x) {
+        int shift = (img.width - 1 - x) * tangent;
+        for (int y = 0; y < img.height; ++y) {
+            int newY = y + shift + set_negative_pixels;
+            if (newY >= 0 && newY < newHeight) {
+                for (int c = 0; c < 3; ++c) {
+                    result.setPixel(x, newY, c, img.getPixel(x, y, c));
                 }
             }
         }
     }
+
     img = result;
 }
+
 void OilPaintFilter(Image& img, int radius, int numLevels) {
     const int width = img.width;
     const int height = img.height;
@@ -637,7 +619,6 @@ void OilPaintFilter(Image& img, int radius, int numLevels) {
     const unsigned char* src = img.imageData;
     unsigned char* dst = output.imageData;
 
-    // 1) Work out the intensity bin of every pixel ONCE
     vector<unsigned char> bins(static_cast<size_t>(width) * height);
     for (int i = 0, n = width * height; i < n; i++) {
         int r = src[i * 3];
@@ -649,7 +630,7 @@ void OilPaintFilter(Image& img, int radius, int numLevels) {
         bins[i] = static_cast<unsigned char>(bin);
     }
 
-    // 2) Counters created ONCE (not once per pixel)
+ 
     vector<int> intensityCount(numLevels);
     vector<int> sumR(numLevels);
     vector<int> sumG(numLevels);
@@ -668,7 +649,7 @@ void OilPaintFilter(Image& img, int radius, int numLevels) {
             fill(sumG.begin(), sumG.end(), 0);
             fill(sumB.begin(), sumB.end(), 0);
 
-            // 3) Neighborhood limits are already clamped: no per-pixel boundary check
+ 
             for (int ny = yStart; ny <= yEnd; ny++) {
                 const int rowStart = ny * width;
                 for (int nx = xStart; nx <= xEnd; nx++) {
@@ -701,11 +682,6 @@ void OilPaintFilter(Image& img, int radius, int numLevels) {
 
     img = output;
 }
-
-// =====================================================================
-// PART 3: Public functions the GUI calls (QImage in -> QImage out)
-// Pattern: QImage -> Image, run your filter, Image -> QImage.
-// =====================================================================
 
 QImage Filters::grayscale(const QImage& src)
 {
@@ -788,7 +764,7 @@ QImage Filters::darkenAndLighten(const QImage& src, int op)
 
 QImage Filters::crop(const QImage& src, int x, int y, int w, int h)
 {
-    // same check we added to Crop earlier: the area must be inside the image
+     
     if (x < 0 || y < 0 || w <= 0 || h <= 0 ||
         x + w > src.width() || y + h > src.height())
         return src;
