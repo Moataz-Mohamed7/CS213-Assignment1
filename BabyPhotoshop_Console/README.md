@@ -4,7 +4,7 @@ BabyPhotoshop built in two ways:
 
 | Version | What it is | Folder |
 |---|---|---|
-| **Console** | Menu-driven C++ program (17 filters) | [`BabyPhotoshop_Console/`](BabyPhotoshop_Console) |
+| **Console** | Menu-driven C++ program (18 filters) | [`BabyPhotoshop_Console/`](BabyPhotoshop_Console) |
 | **GUI** | Qt 6 desktop app with live preview, Undo and themes (18 filters). A ready-to-run Windows build is included | [`BabyPhotoshop_Qt/`](BabyPhotoshop_Qt) |
 
 
@@ -40,7 +40,7 @@ Windows may show "Windows protected your PC" because the app is not code-signed:
 | Merge | Blend two images, even with different sizes | yes | yes |
 | Old TV | Scan lines and noise | yes | yes |
 | Skew | Slant the image by an angle | yes | yes |
-| Oil Paint | Oil painting effect (radius and intensity levels) | no | yes |
+| Oil Paint | Oil painting effect (radius and intensity levels) | yes | yes |
 
 The GUI also adds Open / Save / Save As, Undo (last 20 steps), Reset to original, and 8 color themes (View > Theme).
 
