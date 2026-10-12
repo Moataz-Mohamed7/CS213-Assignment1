@@ -61,7 +61,6 @@ int main()
     Image CurrentImage;
 
     loadImage(CurrentImage, img_name);
-
     do {
         choice = displayMenu();
        
@@ -139,12 +138,12 @@ int main()
                 saveImage(CurrentImage, img_name);
                 break;
             case 18:
-            skewing(CurrentImage,angle);
-            saveImage(CurrentImage, img_name);
+                skewing(CurrentImage,angle);
+                saveImage(CurrentImage, img_name);
             break;
             case 19:
-            OilPaintFilter(CurrentImage);
-            saveImage(CurrentImage, img_name);
+                OilPaintFilter(CurrentImage);
+                saveImage(CurrentImage, img_name);
             break;
             case 20:
                 saveImage(CurrentImage, img_name);
@@ -537,8 +536,8 @@ void Rotate(Image& img){
 
 void DetectEdges(Image& img){
     Image filtered = img;
-    for (int i = 0; i < img.width; ++i) {
-	for (int j = 0; j < img.height; ++j) {
+    for (int i = 0, w = img.width; i < w; ++i) {
+	for (int j = 0, h = img.height; j < h; ++j) {
 		unsigned avg = 0;
 
 		for (int k = 0; k < 3; ++k) {
@@ -565,8 +564,8 @@ int threshold = 122;
 
 	}
 }
-    for (int i = 1; i < img.width - 1; ++i) {
-        for (int j = 1; j < img.height - 1; ++j) {
+    for (int i = 1, w = img.width - 1; i < w; ++i) {
+        for (int j = 1, h = img.height - 1; j < h; ++j) {
             int thresholed = 35;
 
             int center = img(i, j, 0);
@@ -603,8 +602,8 @@ int threshold = 122;
 
 void OldTVEffect(Image& img){
 Image filtered = img;
-    for (int i = 0; i < img.width; ++i) {
-        for (int j = 0; j < img.height; ++j) {
+    for (int i = 0, w = img.width; i < w; ++i) {
+        for (int j = 0, h = img.height; j < h; ++j) {
             int r = filtered(i, j, 0);
             int g = filtered(i, j, 1);
             int b = filtered(i, j, 2);
