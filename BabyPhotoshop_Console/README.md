@@ -7,7 +7,8 @@ BabyPhotoshop built in two ways:
 | **Console** | Menu-driven C++ program (17 filters) | [`BabyPhotoshop_Console/`](BabyPhotoshop_Console) |
 | **GUI** | Qt 6 desktop app with live preview, Undo and themes (18 filters). A ready-to-run Windows build is included | [`BabyPhotoshop_Qt/`](BabyPhotoshop_Qt) |
 
-![GUI screenshot](BabyPhotoshop_Qt/images/Screenshot.png)
+![GUI screenshot](CS213-Assignment1/BabyPhotoshop_Qt/images/Screenshot.png)
+
 
 ## Try it now (no installation)
 
